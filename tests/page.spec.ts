@@ -1,5 +1,7 @@
 import {chromium,test,expect} from '@playwright/test'
-import { broadcast } from 'node:stream/iter';
+
+
+//Page methods
 
 /**
  * Verifies that an init script changes the page title after the document loads.
@@ -836,6 +838,829 @@ test('page example pickLocator', async ({}, testInfo) => {
 
         const pickedLocator = await page.pickLocator();
         await expect(pickedLocator).toHaveText('Pick this button');
+    } finally {
+        await browser.close();
+    }
+});
+
+/**
+ * Demonstrates removing all listeners for one event type.
+ * The `wait` behavior waits for any already-running async listeners to finish.
+ * type string (optional)#
+options Object (optional)
+behavior "wait" | "ignoreErrors" | "default" (optional)#
+
+Specifies whether to wait for already running listeners and what to do if they throw errors:
+
+'default' - do not wait for current listener calls (if any) to finish, if the listener throws, it may result in unhandled error
+'wait' - wait for current listener calls (if any) to finish
+'ignoreErrors' - do not wait for current listener calls (if any) to finish, all errors thrown by the listeners after removal are silently caught
+ */
+test('page example removeAllListeners', async () => {
+    const browser = await chromium.launch();
+    const context = await browser.newContext();
+    const page = await context.newPage();
+    const messages: string[] = [];
+    page.on('console', (message) => messages.push(message.text()));
+
+    await page.evaluate(() => console.log('before removal'));
+    await page.removeAllListeners('console', { behavior: 'wait' });
+    await page.evaluate(() => console.log('after removal'));
+
+    expect(messages).toEqual(['before removal']);
+    browser.close();
+});
+
+/**
+ * Demonstrates unregistering a dialog handler, then dismissing the dialog manually.
+ * removeLocatorHandler() takes no additional options.
+ */
+test('Page example removeLocatorHandler', async () => {
+    const browser = await chromium.launch();
+    const context = await browser.newContext();
+    const page = await context.newPage();
+    await page.setContent(`
+        <div role="dialog" aria-label="Notice">
+            <p>A notice is visible.</p>
+            <button onclick="this.parentElement.remove()">Dismiss</button>
+        </div>
+    `);
+
+    const notice = page.getByRole('dialog', { name: 'Notice' });
+    await page.addLocatorHandler(notice, async () => {
+        await page.getByRole('button', { name: 'Dismiss' }).click();
+    });
+
+    await page.removeLocatorHandler(notice);
+    await page.getByRole('button', { name: 'Dismiss' }).click();
+    await expect(notice).toBeHidden();
+    browser.close();
+});
+
+/**
+ * Demonstrates requesting garbage collection in the page.
+ * requestGC() has no options and does not guarantee that any object is collected.
+ */
+test('Page example requestGC', async () => {
+    const browser = await chromium.launch();
+    const context = await browser.newContext();
+    const page = await context.newPage();
+    await page.setContent('<p>Request garbage collection</p>');
+    await page.requestGC();
+    browser.close();
+});
+
+/**
+ * Demonstrates retrieving the page's recent network requests.
+ * requests() returns up to the latest 100 requests and takes no options.
+ */
+test('Page example requests', async () => {
+    const browser = await chromium.launch();
+
+    try {
+    const context = await browser.newContext();
+    const page = await context.newPage();
+
+    const url = 'https://the-internet.herokuapp.com/checkboxes';
+    await page.goto(url);
+
+    const requests = await page.requests();
+    expect(requests.some((request) => request.url() === url)).toBe(true);
+    } finally {
+    await browser.close();
+    }
+});
+
+/**
+ * Demonstrates intercepting a request and returning a mock response.
+ * The URL matcher accepts a string, glob, RegExp, URLPattern, or predicate.
+ * The optional `times` setting limits how often the route is used.
+ */
+test('Page example route', async () => {
+    const browser = await chromium.launch();
+    const context = await browser.newContext();
+    const page = await context.newPage();
+
+    await page.route('https://example.test/greeting', (route) =>
+        route.fulfill({
+            status: 200,
+            contentType: 'text/html',
+            body: '<h1>Hello from the route</h1>',
+        }),
+        { times: 1 },
+    );
+
+    await page.goto('https://example.test/greeting');
+    await expect(page.getByRole('heading', { name: 'Hello from the route' })).toBeVisible();
+    browser.close();
+});
+
+/**
+ * Demonstrates recording a live response to HAR, then replaying it.
+ * Options: `url` filters matched requests; `notFound` controls unmatched ones;
+ * `update` records instead of replaying; `updateContent` chooses embedded or
+ * attached resources; `updateMode` chooses minimal or full recording.
+ */
+test('Page example routeFromHAR', async ({}, testInfo) => {
+    const browser = await chromium.launch();
+    const harPath = testInfo.outputPath('page-example.har');
+    const url = 'https://the-internet.herokuapp.com/checkboxes';
+
+    try {
+        const recordingContext = await browser.newContext();
+        try {
+            const recordingPage = await recordingContext.newPage();
+            await recordingPage.routeFromHAR(harPath, { update: true });
+            await recordingPage.goto(url);
+        } finally {
+            await recordingContext.close();
+        }
+
+        const replayContext = await browser.newContext();
+        try {
+            const replayPage = await replayContext.newPage();
+            await replayPage.routeFromHAR(harPath, { notFound: 'abort' });
+            await replayPage.goto(url);
+
+            await expect(replayPage.getByRole('heading', { name: 'Checkboxes' })).toBeVisible();
+        } finally {
+            await replayContext.close();
+        }
+    } finally {
+        await browser.close();
+    }
+});
+
+/**
+ * Demonstrates mocking a WebSocket connection and echoing a message.
+ * The route handles the socket without requiring a real WebSocket server.
+ */
+test('Page example routeWebSocket', async () => {
+    const browser = await chromium.launch();
+
+    try {
+        const context = await browser.newContext();
+        const page = await context.newPage();
+
+        await page.routeWebSocket('wss://example.com/ws', (webSocket) => {
+            webSocket.onMessage((message) => webSocket.send(`Echo: ${message}`));
+        });
+
+        await page.setContent(`
+            <div id="message"></div>
+            <script>
+                const socket = new WebSocket('wss://example.com/ws');
+                socket.addEventListener('open', () => socket.send('Hello server'));
+                socket.addEventListener('message', event => {
+                    document.querySelector('#message').textContent = event.data;
+                });
+            </script>
+        `);
+
+        await expect(page.locator('#message')).toHaveText('Echo: Hello server');
+    } finally {
+        await browser.close();
+    }
+});
+
+/**
+ * Takes full-page and clipped screenshots, saving them under the test output directory.
+ *
+ * Options: `animations` disables or allows animations; `caret` hides or preserves the
+ * text caret; `clip` captures a specific rectangle; `fullPage` captures the full
+ * scrollable page; `mask` covers matching locators and `maskColor` sets that cover's
+ * color; `omitBackground` makes PNG screenshots transparent; `path` saves the file
+ * (without it, the screenshot is returned as a Buffer); `quality` sets JPEG/WebP
+ * quality; `scale` selects CSS or device pixels; `signal` cancels the operation;
+ * `style` applies CSS during capture; `timeout` sets the operation timeout; and
+ * `type` selects PNG, JPEG, or WebP (otherwise inferred from `path`, defaulting to PNG).
+ * `quality` and `omitBackground` do not apply to PNG and JPEG, respectively.
+ */
+test('Page example screenshot', async ({}, testInfo) => {
+    const browser = await chromium.launch();
+
+    try {
+        const context = await browser.newContext({ viewport: { width: 640, height: 480 } });
+        const page = await context.newPage();
+
+        await page.setContent(`
+            <style>
+                body { min-height: 800px; }
+                #private { margin-top: 40px; }
+            </style>
+            <h1>Screenshot example</h1>
+            <p class="dynamic">This text is hidden in the screenshot.</p>
+            <p id="private">This text is masked in the screenshot.</p>
+        `);
+
+        const controller = new AbortController();
+        const fullPageScreenshot = await page.screenshot({
+            path: testInfo.outputPath('page-full.png'),
+            animations: 'disabled',
+            caret: 'hide',
+            fullPage: true,
+            mask: [page.locator('#private')],
+            maskColor: '#00FF00',
+            omitBackground: true,
+            scale: 'css',
+            signal: controller.signal,
+            style: '.dynamic { visibility: hidden !important; }',
+            timeout: 5000,
+            type: 'png',
+        });
+        expect(fullPageScreenshot.length).toBeGreaterThan(0);
+
+        const clippedScreenshot = await page.screenshot({
+            path: testInfo.outputPath('page-clip.jpeg'),
+            clip: { x: 0, y: 0, width: 320, height: 240 },
+            quality: 70,
+            type: 'jpeg',
+        });
+        expect(clippedScreenshot.length).toBeGreaterThan(0);
+    } finally {
+        await browser.close();
+    }
+
+});
+
+/**
+ * Sets the page's HTML directly and verifies the rendered content.
+ * `waitUntil` controls when the method considers loading complete (`load`,
+ * `domcontentloaded`, `networkidle`, or `commit`; `networkidle` is discouraged).
+ * `timeout` sets the maximum wait in milliseconds, and `signal` can cancel the
+ * operation with an AbortSignal. The default timeout is 0.
+ */
+test('page example setContent', async () => {
+    const browser = await chromium.launch();
+
+    try {
+        const page = await browser.newPage();
+        const controller = new AbortController();
+
+        await page.setContent(
+            `
+                <main>
+                    <h1>Welcome</h1>
+                    <p>This HTML was added with page.setContent().</p>
+                </main>
+            `,
+            {
+                waitUntil: 'domcontentloaded',
+                timeout: 5000,
+                signal: controller.signal,
+            },
+        );
+
+        await expect(page.getByRole('heading', { name: 'Welcome' })).toBeVisible();
+        await expect(page.locator('main p')).toHaveText(
+            'This HTML was added with page.setContent().',
+        );
+    } finally {
+        await browser.close();
+    }
+});
+
+/**
+ * Sets the default timeout for page navigation methods.
+ * The method takes one argument, `timeout`, in milliseconds; `0` disables the
+ * timeout. A timeout passed directly to a navigation call, such as `page.goto`,
+ * overrides this default. This page-level setting takes priority over the
+ * context's navigation timeout and the page/context general timeout settings.
+ */
+test('page example setDefaultNavigationTimeout', async () => {
+    const browser = await chromium.launch();
+
+    try {
+        const page = await browser.newPage();
+        page.setDefaultNavigationTimeout(5000);
+
+        await page.goto('data:text/html,<h1>Navigation complete</h1>', {
+            waitUntil: 'domcontentloaded',
+        });
+
+        await expect(page.getByRole('heading', { name: 'Navigation complete' })).toBeVisible();
+    } finally {
+        await browser.close();
+    }
+});
+
+/**
+ * Sets the default timeout for page methods that accept a timeout.
+ * The method takes one `timeout` argument in milliseconds; pass `0` to disable
+ * the timeout. It has no options object. `setDefaultNavigationTimeout()` takes
+ * priority for navigation methods, and a per-call timeout overrides this default.
+ */
+test('page example setDefaultTimeout', async () => {
+    const browser = await chromium.launch();
+
+    try {
+        const page = await browser.newPage();
+        page.setDefaultTimeout(5000);
+
+        await page.setContent(`
+            <script>
+                setTimeout(() => {
+                    document.body.innerHTML = '<h1>Ready</h1>';
+                }, 100);
+            </script>
+        `);
+
+        await page.waitForSelector('h1');
+        await expect(page.getByRole('heading', { name: 'Ready' })).toBeVisible();
+    } finally {
+        await browser.close();
+    }
+});
+
+/**
+ * Adds headers to every request initiated by this page.
+ * Pass one object whose header values are strings; this method has no separate
+ * options object. Header order in outgoing requests is not guaranteed.
+ */
+test('page example setExtraHTTPHeaders', async () => {
+    const browser = await chromium.launch();
+
+    try {
+        const page = await browser.newPage();
+        await page.setExtraHTTPHeaders({
+            'X-Custom-Header': 'custom-value',
+            'X-Test-Mode': 'page-example',
+        });
+
+        await page.route('https://example.test/headers', (route) => {
+            const headers = route.request().headers();
+            return route.fulfill({
+                contentType: 'text/html',
+                body: `
+                    <h1>${headers['x-custom-header']}</h1>
+                    <p>${headers['x-test-mode']}</p>
+                `,
+            });
+        });
+
+        await page.goto('https://example.test/headers');
+        await expect(page.getByRole('heading', { name: 'custom-value' })).toBeVisible();
+        await expect(page.locator('p')).toHaveText('page-example');
+    } finally {
+        await browser.close();
+    }
+});
+
+/**
+ * Sets the page viewport dimensions. `width` and `height` are required and
+ * measured in CSS pixels; this method takes no additional options.
+ */
+test('page example setViewportSize', async () => {
+    const browser = await chromium.launch();
+
+    try {
+        const page = await browser.newPage();
+        await page.setViewportSize({ width: 100, height: 120 });
+
+        const viewportSize = await page.evaluate(() => ({
+            width: window.innerWidth,
+            height: window.innerHeight,
+        }));
+
+        expect(viewportSize).toEqual({ width: 100, height: 120 });
+    } finally {
+        await browser.close();
+    }
+});
+
+/**
+ * Reads the current document title as a string.
+ * `page.title()` takes no arguments and has no options.
+ */
+test('page example title', async () => {
+    const browser = await chromium.launch();
+
+    try {
+        const page = await browser.newPage();
+        await page.setContent(`
+            <!doctype html>
+            <html>
+                <head><title>Playwright title example</title></head>
+                <body><h1>Page title</h1></body>
+            </html>
+        `);
+
+        const title = await page.title();
+        expect(title).toBe('Playwright title example');
+    } finally {
+        await browser.close();
+    }
+});
+
+/**
+ * Removes a previously registered request route.
+ * The URL matcher can be a string/glob, RegExp, URLPattern, or predicate.
+ * The optional `handler` removes only that route callback; omit it to remove
+ * all handlers for the matcher. There is no separate options object.
+ */
+test('page example unroute', async () => {
+    const browser = await chromium.launch();
+
+    try {
+        const page = await browser.newPage();
+        const url = 'https://example.test/unroute-me';
+
+        await page.route('https://example.test/**', (route) =>
+            route.fulfill({
+                contentType: 'text/html',
+                body: '<h1>Fallback route</h1>',
+            }),
+        );
+
+        await page.route(url, (route) =>
+            route.fulfill({
+                contentType: 'text/html',
+                body: '<h1>Specific route</h1>',
+            }),
+        );
+
+        await page.goto(url);
+        await expect(page.getByRole('heading', { name: 'Specific route' })).toBeVisible();
+
+        await page.unroute(url);
+        await page.goto('https://example.test/after-unroute');
+        await expect(page.getByRole('heading', { name: 'Fallback route' })).toBeVisible();
+    } finally {
+        await browser.close();
+    }
+});
+
+/**
+ * Removes all page routes, including routes registered with routeFromHAR.
+ * The optional `behavior` setting controls in-flight handlers:
+ * `default` returns without waiting, `wait` waits for them to finish, and
+ * `ignoreErrors` returns without waiting and suppresses their later errors.
+ * Omitting the options object uses `default`.
+ */
+test('page example unrouteAll', async () => {
+    const browser = await chromium.launch();
+
+    try {
+        const page = await browser.newPage();
+        const url = 'https://example.test/unroute-me';
+
+        await page.route('https://example.test/**', (route) =>
+            route.fulfill({
+                contentType: 'text/html',
+                body: '<h1>Fallback route</h1>',
+            }),
+        );
+
+        await page.route(url, (route) =>
+            route.fulfill({
+                contentType: 'text/html',
+                body: '<h1>Specific route</h1>',
+            }),
+        );
+
+        await page.goto(url);
+        await expect(page.getByRole('heading', { name: 'Specific route' })).toBeVisible();
+
+        await page.unrouteAll({ behavior: 'wait' });
+
+        await page.route('https://example.test/after-unroute', (route) =>
+            route.fulfill({
+                contentType: 'text/html',
+                body: '<h1>New route</h1>',
+            }),
+        );
+
+        await page.goto('https://example.test/after-unroute');
+        await expect(page.getByRole('heading', { name: 'New route' })).toBeVisible();
+    } finally {
+        await browser.close();
+    }
+});
+
+test('page example url', async () => {
+ const browser = await chromium.launch();
+
+    try {
+    const context = await browser.newContext();
+    const page = await context.newPage();
+
+    const url = 'https://the-internet.herokuapp.com/checkboxes';
+    await page.goto(url);
+
+    const navigatedURL = await page.url();
+    
+    expect(navigatedURL).toEqual(url);
+    }
+    finally{
+        browser.close();
+    }
+
+});
+
+test('page example video', async ({},testInfo) => {
+
+    const videoPath = testInfo.outputPath('videos') 
+    const browser = await chromium.launch()
+    const context = await browser.newContext({
+        recordVideo:
+        {
+            dir :videoPath
+        }
+
+    });
+
+        const page = await context.newPage();
+         const video = page.video();
+        await page.goto('https://google.com');
+        await context.close();
+        const savedVideoPath = await video?.path();
+    
+        browser.close();
+        
+      
+
+});
+
+test('page example viewPortSize', async () => {
+    const browser = await chromium.launch();
+    const context = await browser.newContext();
+    const page = await context.newPage();
+    await page.setViewportSize({width:100,height:300});
+    const portSize = await page.viewportSize();
+    expect(portSize).toEqual({width:100,height:300});
+    browser.close();
+
+});
+
+/**
+ * Waits for a matching download event before clicking the download link.
+ * The options object supports `predicate` to filter downloads, `timeout` in
+ * milliseconds, and `signal` to cancel the wait. A predicate can also be passed
+ * directly as the second argument; omitting options uses the configured timeout.
+ */
+test('page example waitForEvent', async () => {
+    const browser = await chromium.launch();
+    const context = await browser.newContext();
+
+    try {
+        const page = await context.newPage();
+        await page.goto('https://the-internet.herokuapp.com/download');
+
+        const controller = new AbortController();
+        const downloadEvent = page.waitForEvent('download', {
+            predicate: (download) => download.suggestedFilename().endsWith('.pdf'),
+            timeout: 10000,
+            signal: controller.signal,
+        });
+
+        await page.getByRole('link', { name: 'sample.pdf' }).click();
+        const download = await downloadEvent;
+
+        expect(download.suggestedFilename()).toBe('sample.pdf');
+        expect(await download.failure()).toBeNull();
+    } finally {
+        await context.close();
+        await browser.close();
+    }
+});
+
+/**
+ * Repeatedly evaluates a predicate in the page until it returns a truthy value.
+ * The optional `arg` is passed to the predicate before the options object.
+ * Options: `polling` is `'raf'` (the default) or an interval in milliseconds;
+ * `timeout` is the maximum wait in milliseconds (default `0`, no timeout); and
+ * `signal` can cancel the wait without disabling the timeout.
+ * The promise resolves to a handle for the predicate's returned value.
+ */
+test('page example waitForFunction', async () => {
+    const browser = await chromium.launch();
+
+    try {
+        const page = await browser.newPage();
+        await page.setContent(`
+            <p id="status">Waiting</p>
+            <script>
+                setTimeout(() => {
+                    document.querySelector('#status').textContent = 'Ready';
+                }, 150);
+            </script>
+        `);
+
+        const controller = new AbortController();
+        const result = await page.waitForFunction(
+            () => document.querySelector('#status')?.textContent === 'Ready',
+            undefined,
+            {
+                polling: 100,
+                timeout: 5000,
+                signal: controller.signal,
+            },
+        );
+
+        expect(await result.jsonValue()).toBe(true);
+        await result.dispose();
+    } finally {
+        await browser.close();
+    }
+});
+
+/**
+ * Waits for a document load state. `state` can be `load` (the default),
+ * `domcontentloaded`, or `networkidle`; `networkidle` is discouraged for tests.
+ * The options object supports `timeout` in milliseconds and `signal` to cancel
+ * the wait. If the requested state has already occurred, this resolves immediately.
+ */
+test('page example waitForLoadState', async () => {
+    const browser = await chromium.launch();
+
+    try {
+        const page = await browser.newPage();
+        await page.route('https://example.test/style.css', (route) =>
+            route.fulfill({
+                contentType: 'text/css',
+                body: 'h1 { color: green; }',
+            }),
+        );
+        await page.route('https://example.test/load-state', (route) =>
+            route.fulfill({
+                contentType: 'text/html',
+                body: `
+                    <link rel="stylesheet" href="/style.css">
+                    <h1>Page loaded</h1>
+                `,
+            }),
+        );
+
+        await page.goto('https://example.test/load-state', { waitUntil: 'commit' });
+
+        const controller = new AbortController();
+        await page.waitForLoadState('load', {
+            timeout: 5000,
+            signal: controller.signal,
+        });
+
+        await expect(page.getByRole('heading', { name: 'Page loaded' })).toBeVisible();
+    } finally {
+        await browser.close();
+    }
+});
+
+/**
+ * Waits for a matching request; start waiting before triggering the action.
+ * The matcher can be a URL string, RegExp, or sync/async predicate. The options
+ * object supports `timeout` in milliseconds (default 30 seconds; `0` disables it)
+ * and `signal` to cancel the wait. A path matcher is resolved against the
+ * context's `baseURL`, if configured.
+ */
+test('page example waitForRequest', async () => {
+    const browser = await chromium.launch();
+
+    try {
+        const page = await browser.newPage();
+        const url = 'https://example.test/request';
+
+        await page.route(url, (route) =>
+            route.fulfill({
+                contentType: 'text/html',
+                body: '<h1>Mocked response</h1>',
+            }),
+        );
+
+        const controller = new AbortController();
+        const requestPromise = page.waitForRequest(
+            (request) => request.url() === url && request.method() === 'GET',
+            {
+                timeout: 5000,
+                signal: controller.signal,
+            },
+        );
+
+        await page.goto(url);
+        const request = await requestPromise;
+
+        expect(request.url()).toBe(url);
+        expect(request.method()).toBe('GET');
+    } finally {
+        await browser.close();
+    }
+});
+
+/**
+ * Waits for a matching response; start waiting before triggering the request.
+ * The matcher can be a URL string, RegExp, or sync/async predicate. The options
+ * object supports `timeout` in milliseconds (default 30 seconds; `0` disables it)
+ * and `signal` to cancel the wait. A path matcher is resolved against the
+ * context's `baseURL`, if configured.
+ */
+test('page example waitForResponse', async () => {
+    const browser = await chromium.launch();
+
+    try {
+        const page = await browser.newPage();
+        const url = 'https://example.test/api/message';
+        const payload = { message: 'Hello from the mocked response' };
+
+        await page.route(url, (route) =>
+            route.fulfill({
+                contentType: 'application/json',
+                body: JSON.stringify(payload),
+            }),
+        );
+
+        const controller = new AbortController();
+        const responsePromise = page.waitForResponse(
+            (response) => response.url() === url && response.status() === 200,
+            {
+                timeout: 5000,
+                signal: controller.signal,
+            },
+        );
+
+        await page.goto(url);
+        const response = await responsePromise;
+
+        expect(response.status()).toBe(200);
+        await expect(response.json()).resolves.toEqual(payload);
+    } finally {
+        await browser.close();
+    }
+});
+
+/**
+ * Waits for the main frame to navigate to a matching URL.
+ * The matcher can be a glob string, RegExp, URLPattern, or predicate; a string
+ * without wildcards must match the full URL. Options: `waitUntil` selects
+ * `load` (the default), `domcontentloaded`, `networkidle` (discouraged), or
+ * `commit`; `timeout` sets the limit in milliseconds; and `signal` cancels the wait.
+ */
+test('page example waitForUrl', async () => {
+    const browser = await chromium.launch();
+
+    try {
+        const page = await browser.newPage();
+        await page.route('https://example.test/start', (route) =>
+            route.fulfill({
+                contentType: 'text/html',
+                body: '<a href="/target">Go to target</a>',
+            }),
+        );
+        await page.route('https://example.test/target', (route) =>
+            route.fulfill({
+                contentType: 'text/html',
+                body: '<h1>Target page</h1>',
+            }),
+        );
+
+        await page.goto('https://example.test/start');
+
+        const controller = new AbortController();
+        const navigationPromise = page.waitForURL('**/target', {
+            waitUntil: 'domcontentloaded',
+            timeout: 5000,
+            signal: controller.signal,
+        });
+
+        await page.getByRole('link', { name: 'Go to target' }).click();
+        await navigationPromise;
+
+        await expect(page).toHaveURL('https://example.test/target');
+        await expect(page.getByRole('heading', { name: 'Target page' })).toBeVisible();
+    } finally {
+        await browser.close();
+    }
+});
+
+/**
+ * Returns the page's currently running dedicated Web Workers.
+ * `page.workers()` takes no arguments and has no options; Service Workers are
+ * not included. The example waits for the `worker` event before reading the list.
+ */
+test('page example workers', async () => {
+    const browser = await chromium.launch();
+
+    try {
+        const page = await browser.newPage();
+        const workerUrl = 'https://example.test/worker.js';
+
+        await page.route(workerUrl, (route) =>
+            route.fulfill({
+                contentType: 'application/javascript',
+                body: 'self.onmessage = event => self.postMessage(event.data);',
+            }),
+        );
+        await page.route('https://example.test/workers', (route) =>
+            route.fulfill({
+                contentType: 'text/html',
+                body: '<script>window.exampleWorker = new Worker("/worker.js");</script>',
+            }),
+        );
+
+        const workerEvent = page.waitForEvent('worker', { timeout: 5000 });
+        await page.goto('https://example.test/workers');
+        const worker = await workerEvent;
+
+        expect(page.workers()).toContain(worker);
+        expect(worker.url()).toBe(workerUrl);
     } finally {
         await browser.close();
     }
