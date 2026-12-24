@@ -1,4 +1,5 @@
-import {chromium,test,expect} from '@playwright/test'
+import { chromium, test, expect } from '@playwright/test'
+import path from 'path';
 
 
 //Page methods
@@ -24,9 +25,8 @@ test('Page example addinitscript', async () => {
     } finally {
         await browser.close();
     }
-
-
 });
+
 
 /**
  * Demonstrates dismissing a blocking notice with addLocatorHandler before
@@ -197,7 +197,7 @@ test('page example ariaSnapshotJSON', async () => {
  * Demonstrates bringing a page in the browser context to the foreground.
  */
 test('page example bringToFront', async () => {
- const browser = await chromium.launch();
+    const browser = await chromium.launch();
 
     try {
         const context = await browser.newContext();
@@ -300,29 +300,28 @@ test('page example clearPageErrors', async () => {
     }
 });
 
-test('page example close',async () =>{
+test('page example close', async () => {
     const browser = await chromium.launch();
     const context = await browser.newContext();
-    const page = await context.newPage();  
+    const page = await context.newPage();
     await page.goto('https://google.com');
     await page.close();
-    console.log('Is page closed :' , await page.isClosed());
+    console.log('Is page closed :', await page.isClosed());
     await context.close();
     await browser.close();
 });
 
-test('page example consoleMessages',async () =>{
- const browser = await chromium.launch();
+test('page example consoleMessages', async () => {
+    const browser = await chromium.launch();
 
     try {
         const context = await browser.newContext();
         const page = await context.newPage();
-        await page.evaluate(()=>console.log('Console Messages'));
+        await page.evaluate(() => console.log('Console Messages'));
         const consoleMessages = await page.consoleMessages();
-        expect(consoleMessages.map((message)=> message.text())).toContain('Console Messages');
+        expect(consoleMessages.map((message) => message.text())).toContain('Console Messages');
     }
-    finally
-    {
+    finally {
         browser.close();
 
     }
@@ -380,7 +379,7 @@ test('page example dragAndDrop', async () => {
         const page = await context.newPage();
 
         await page.goto('https://testpages.eviltester.com/pages/interaction/drag-drop/');
-        await page.dragAndDrop('#draggable1', '#droppable1', {force:true});
+        await page.dragAndDrop('#draggable1', '#droppable1', { force: true });
 
         await expect(page.locator('#droppable1')).toContainText('Dropped!');
     } finally {
@@ -500,7 +499,7 @@ test('page example exposeBinding', async () => {
  * The method takes a name and callback; it has no options object.
  */
 test('page example exposeFunction', async () => {
-    
+
     const browser = await chromium.launch();
 
 
@@ -659,8 +658,8 @@ test('page example hideHighlight', async () => {
  * same frame as the outer locator.
  */
 test('page example locator', async () => {
-    
-     const browser = await chromium.launch();
+
+    const browser = await chromium.launch();
 
     const context = await browser.newContext();
     const page = await context.newPage();
@@ -702,9 +701,9 @@ test('page example mainFrame', async () => {
  * opener() returns null for the original page or if its opener has been closed.
  */
 test('page example opener', async () => {
-        const browser = await chromium.launch();
-        const context = await browser.newContext();
-        const page = await context.newPage();
+    const browser = await chromium.launch();
+    const context = await browser.newContext();
+    const page = await context.newPage();
     await page.setContent(`
         <button onclick="window.open('about:blank')">Open popup</button>
     `);
@@ -787,7 +786,7 @@ test('page example pause', async () => {
  * `footerTemplate`, which can use the `title`, `url`, `date`, `pageNumber`, and
  * `totalPages` classes.
  */
-test('page example pdf', async ({}, testInfo) => {
+test('page example pdf', async ({ }, testInfo) => {
     const browser = await chromium.launch();
 
     try {
@@ -826,7 +825,7 @@ test('page example pdf', async ({}, testInfo) => {
  * Opens the interactive locator picker; click an element to get its Locator.
  * This example requires a visible Chromium browser and has no options.
  */
-test('page example pickLocator', async ({}, testInfo) => {
+test('page example pickLocator', async ({ }, testInfo) => {
     test.skip(testInfo.project.name !== 'chromium', 'Locator picker example uses Chromium.');
 
     const browser = await chromium.launch({ headless: false });
@@ -918,16 +917,16 @@ test('Page example requests', async () => {
     const browser = await chromium.launch();
 
     try {
-    const context = await browser.newContext();
-    const page = await context.newPage();
+        const context = await browser.newContext();
+        const page = await context.newPage();
 
-    const url = 'https://the-internet.herokuapp.com/checkboxes';
-    await page.goto(url);
+        const url = 'https://the-internet.herokuapp.com/checkboxes';
+        await page.goto(url);
 
-    const requests = await page.requests();
-    expect(requests.some((request) => request.url() === url)).toBe(true);
+        const requests = await page.requests();
+        expect(requests.some((request) => request.url() === url)).toBe(true);
     } finally {
-    await browser.close();
+        await browser.close();
     }
 });
 
@@ -961,7 +960,7 @@ test('Page example route', async () => {
  * `update` records instead of replaying; `updateContent` chooses embedded or
  * attached resources; `updateMode` chooses minimal or full recording.
  */
-test('Page example routeFromHAR', async ({}, testInfo) => {
+test('Page example routeFromHAR', async ({ }, testInfo) => {
     const browser = await chromium.launch();
     const harPath = testInfo.outputPath('page-example.har');
     const url = 'https://the-internet.herokuapp.com/checkboxes';
@@ -1036,7 +1035,7 @@ test('Page example routeWebSocket', async () => {
  * `type` selects PNG, JPEG, or WebP (otherwise inferred from `path`, defaulting to PNG).
  * `quality` and `omitBackground` do not apply to PNG and JPEG, respectively.
  */
-test('Page example screenshot', async ({}, testInfo) => {
+test('Page example screenshot', async ({ }, testInfo) => {
     const browser = await chromium.launch();
 
     try {
@@ -1338,46 +1337,46 @@ test('page example unrouteAll', async () => {
 });
 
 test('page example url', async () => {
- const browser = await chromium.launch();
+    const browser = await chromium.launch();
 
     try {
-    const context = await browser.newContext();
-    const page = await context.newPage();
+        const context = await browser.newContext();
+        const page = await context.newPage();
 
-    const url = 'https://the-internet.herokuapp.com/checkboxes';
-    await page.goto(url);
+        const url = 'https://the-internet.herokuapp.com/checkboxes';
+        await page.goto(url);
 
-    const navigatedURL = await page.url();
-    
-    expect(navigatedURL).toEqual(url);
+        const navigatedURL = await page.url();
+
+        expect(navigatedURL).toEqual(url);
     }
-    finally{
+    finally {
         browser.close();
     }
 
 });
 
-test('page example video', async ({},testInfo) => {
+test('page example video', async ({ }, testInfo) => {
 
-    const videoPath = testInfo.outputPath('videos') 
+    const videoPath = testInfo.outputPath('videos')
     const browser = await chromium.launch()
     const context = await browser.newContext({
         recordVideo:
         {
-            dir :videoPath
+            dir: videoPath
         }
 
     });
 
-        const page = await context.newPage();
-         const video = page.video();
-        await page.goto('https://google.com');
-        await context.close();
-        const savedVideoPath = await video?.path();
-    
-        browser.close();
-        
-      
+    const page = await context.newPage();
+    const video = page.video();
+    await page.goto('https://google.com');
+    await context.close();
+    const savedVideoPath = await video?.path();
+
+    browser.close();
+
+
 
 });
 
@@ -1385,9 +1384,9 @@ test('page example viewPortSize', async () => {
     const browser = await chromium.launch();
     const context = await browser.newContext();
     const page = await context.newPage();
-    await page.setViewportSize({width:100,height:300});
+    await page.setViewportSize({ width: 100, height: 300 });
     const portSize = await page.viewportSize();
-    expect(portSize).toEqual({width:100,height:300});
+    expect(portSize).toEqual({ width: 100, height: 300 });
     browser.close();
 
 });
@@ -1666,3 +1665,573 @@ test('page example workers', async () => {
     }
 });
 
+//Properties
+
+/**
+ * Controls the page's built-in clock for deterministic date and timer behavior.
+ * `page.clock.install()` replaces the page's time with a fixed starting time;
+ * `fastForward()` advances timers and the clock by the supplied milliseconds.
+ * Other clock methods include `pauseAt()`, `resume()`, `runFor()`,
+ * `setFixedTime()`, and `setSystemTime()`.
+ */
+test('page example clock', async () => {
+    const browser = await chromium.launch();
+
+    try {
+        const page = await browser.newPage();
+        const startTime = new Date('2024-01-01T00:00:00.000Z');
+
+        await page.clock.install({ time: startTime });
+        await page.clock.pauseAt(new Date(startTime.getTime() + 1000));
+        await page.setContent(`
+            <div id="current-time"></div>
+            <div id="timer-result">Waiting</div>
+            <script>
+                document.querySelector('#current-time').textContent = Date.now();
+                setTimeout(() => {
+                    document.querySelector('#timer-result').textContent = 'Timer fired';
+                }, 1000);
+            </script>
+        `);
+
+        await expect(page.locator('#current-time')).toHaveText(
+            String(startTime.getTime() + 1000),
+        );
+        await expect(page.locator('#timer-result')).toHaveText('Waiting');
+
+        await page.clock.fastForward(1000);
+
+        await expect(page.locator('#timer-result')).toHaveText('Timer fired');
+        await expect.poll(() =>
+            page.evaluate(() => Date.now()),
+        ).toBe(startTime.getTime() + 2000);
+    } finally {
+        await browser.close();
+    }
+
+});
+
+/**
+ * Collects JavaScript and CSS coverage for a page.
+ * `page.coverage.startJSCoverage()` starts recording JavaScript execution,
+ * while `startCSSCoverage()` starts recording stylesheet usage.
+ * `resetOnNavigation` controls whether coverage is reset after navigation,
+ * and the matching `stop...Coverage()` methods return entries with source URLs
+ * and execution ranges.
+ */
+test('page example coverage', async () => {
+    const browser = await chromium.launch();
+
+    try {
+        const page = await browser.newPage();
+
+        await page.route('https://example.test/coverage-app', (route) =>
+            route.fulfill({
+                contentType: 'text/html',
+                body: `
+                    <!doctype html>
+                    <html>
+                        <head>
+                            <link rel="stylesheet" href="/coverage.css">
+                        </head>
+                        <body>
+                            <button id="coverage-button">Run covered code</button>
+                            <p id="coverage-result">Not run</p>
+                            <script src="/coverage.js"></script>
+                        </body>
+                    </html>
+                `,
+            }),
+        );
+        await page.route('https://example.test/coverage.css', (route) =>
+            route.fulfill({
+                contentType: 'text/css',
+                body: `
+                    #coverage-button { color: red; }
+                    #unused-rule { display: none; }
+                `,
+            }),
+        );
+        await page.route('https://example.test/coverage.js', (route) =>
+            route.fulfill({
+                contentType: 'application/javascript',
+                body: `
+                    document.querySelector('#coverage-button').addEventListener('click', () => {
+                        document.querySelector('#coverage-result').textContent = 'Covered';
+                    });
+                `,
+            }),
+        );
+
+        await page.coverage.startJSCoverage({ reportAnonymousScripts: false });
+        await page.coverage.startCSSCoverage({ resetOnNavigation: true });
+
+        await page.goto('https://example.test/coverage-app');
+        await page.getByRole('button', { name: 'Run covered code' }).click();
+        await expect(page.locator('#coverage-result')).toHaveText('Covered');
+
+        const jsCoverage = await page.coverage.stopJSCoverage();
+        const cssCoverage = await page.coverage.stopCSSCoverage();
+
+        expect(jsCoverage.some((entry) =>
+            entry.url.endsWith('/coverage.js'),
+        )).toBe(true);
+        expect(cssCoverage.some((entry) =>
+            entry.url.endsWith('/coverage.css'),
+        )).toBe(true);
+    } finally {
+        await browser.close();
+    }
+});
+
+// KEYBOARD,LOCALSTOARGE,MOUSE,REQUEST,SCREENCAST,SESSIONSTORAGE,TOUCHSCREEN,WEBMCP REFER TO THESE METHOD USEAGES IN ITS INDIVIDUAL CLASSES.
+
+//
+
+test('page example onclose', async () => {
+    const browser = await chromium.launch();
+
+    try {
+        const context = await browser.newContext();
+        const page = await browser.newPage();
+        await page.goto('https://google.com');
+        page.on('close', () => console.log('Page closed'));
+        page.close();
+    }
+    finally {
+        browser.close();
+    }
+});
+
+/**
+ * Demonstrates listening for console messages emitted by the page.
+ * `page.on('console', handler)` calls the handler once for each console event.
+ * Initialize the message array before registering the listener, and keep
+ * listening until the page has emitted the expected messages.
+ */
+test('page example onconsole', async () => {
+    const browser = await chromium.launch();
+
+    try {
+        const page = await browser.newPage();
+        const messages: string[] = [];
+
+        page.on('console', (message) => messages.push(message.text()));
+
+        await page.setContent('<h1>Console example</h1>');
+        await page.evaluate(() => console.log('I am message 1'));
+        await page.evaluate(() => console.log('I am message 2'));
+
+        await expect.poll(() => messages).toEqual([
+            'I am message 1',
+            'I am message 2',
+        ]);
+    } finally {
+        await browser.close();
+    }
+});
+
+/**
+ * Registers a handler for a page renderer crash and triggers one in Chromium
+ * through the DevTools Protocol.
+ */
+test('page example oncrash', async () => {
+    const browser = await chromium.launch();
+
+    try {
+        const page = await browser.newPage();
+        page.on('crash', (crashedPage) => {
+            console.log(`Page crashed: ${crashedPage.url()}`);
+        });
+
+        const crashEvent = page.waitForEvent('crash', { timeout: 5000 });
+        const cdpSession = await page.context().newCDPSession(page);
+        void cdpSession.send('Page.crash').catch(() => {
+            // The renderer may exit before the CDP command receives a response.
+        });
+        await crashEvent;
+    } finally {
+        await browser.close();
+    }
+});
+
+test('page example ondialog', async () => {
+
+    const browser = await chromium.launch();
+
+    try {
+        const context = await browser.newContext();
+        const page = await context.newPage();
+        page.on('dialog', (dialog) => {
+            console.log(dialog.message());
+            dialog.accept();
+        });
+        await page.goto('https://the-internet.herokuapp.com/javascript_alerts');
+        await page.getByRole('button', { name: 'Click for JS Alert' }).click();
+        await page.getByRole('button', { name: 'Click for JS Confirm' }).click();
+
+    }
+    finally {
+        browser.close;
+
+    }
+
+});
+
+// emitted on dialog.dismiss() or dialog,accept();
+test('page example ondialogclosed', async () => {
+
+    const browser = await chromium.launch();
+
+    try {
+        const context = await browser.newContext();
+        const page = await context.newPage();
+        page.on('dialog', (dialog) => {
+            console.log(dialog.message());
+            dialog.dismiss();
+        });
+        page.on('dialogclosed', () => console.log('Dialog closed'));
+        await page.goto('https://the-internet.herokuapp.com/javascript_alerts');
+        await page.getByRole('button', { name: 'Click for JS Confirm' }).click();
+        await page.getByRole('button', { name: 'Click for JS Prompt' }).click();
+
+    }
+    finally {
+        browser.close;
+    }
+
+});
+
+test('page example ondomcontentloaded', async () => {
+    const browser = await chromium.launch();
+
+    try {
+        const context = await browser.newContext();
+        const page = await context.newPage();
+        page.on('domcontentloaded', () => console.log('dom loaded'));
+        await page.goto('https://the-internet.herokuapp.com/', { waitUntil: 'domcontentloaded' });
+    }
+    finally {
+        await browser.close();
+    }
+});
+
+test('page example ondownload', async () => {
+    const browser = await chromium.launch();
+    let downloadedFilename = '';
+    try {
+        const context = await browser.newContext();
+        const page = await context.newPage();
+        page.on('download', (download) => downloadedFilename = download.suggestedFilename());
+        await page.goto('https://the-internet.herokuapp.com/download');
+        await page.getByText('sample.csv').click();
+        expect.poll(() => downloadedFilename).toBe('sample.csv');
+    }
+    finally {
+        browser.close();
+    }
+});
+
+test('page example onfilechooser', async () => {
+    const browser = await chromium.launch();
+    try {
+        const context = await browser.newContext();
+        const page = await context.newPage();
+        const fileChooserHandled = new Promise<void>((resolve, reject) => {
+            page.on('filechooser', (fileChooser) =>
+                fileChooser.setFiles(path.join(__dirname, '..', 'text.txt')).then(
+                    resolve,
+                    reject,
+                ),
+            );
+        });
+        await page.goto('https://the-internet.herokuapp.com/upload');
+        await page.locator('#file-upload').click();
+        await fileChooserHandled;
+    }
+
+    finally {
+        await browser.close();
+    }
+
+});
+
+/**
+ * Demonstrates listening for frames added to a page while visiting a page
+ * that contains an iframe.
+ */
+test('page example onframeattached', async () => {
+    const browser = await chromium.launch();
+
+    try {
+        const page = await browser.newPage();
+        const attachedFrames: string[] = [];
+
+        page.on('frameattached', (frame) => {
+            attachedFrames.push(frame.url());
+        });
+
+        await page.goto('https://the-internet.herokuapp.com/iframe');
+        await expect.poll(() => attachedFrames.length).toBeGreaterThan(0);
+        expect(page.frames().length).toBeGreaterThan(1);
+    } finally {
+        await browser.close();
+    }
+});
+
+/**
+ * Listens for a frame being detached by removing the iframe from a page
+ * that contains one.
+ */
+test('page example onframedetached', async () => {
+    const browser = await chromium.launch();
+
+    try {
+        const page = await browser.newPage();
+        await page.goto('https://the-internet.herokuapp.com/iframe', {
+            waitUntil: 'domcontentloaded',
+            timeout: 10000,
+        });
+        const iframe = page.locator('iframe').first();
+        await expect(iframe).toBeAttached();
+        await expect.poll(() => page.frames().length, { timeout: 10000 }).toBeGreaterThan(1);
+
+        let frameDetached = false;
+        page.on('framedetached', () => {
+            frameDetached = true;
+        });
+        await iframe.evaluate((element) => element.remove());
+        await expect.poll(() => frameDetached, { timeout: 5000 }).toBe(true);
+
+        expect(page.frames()).toHaveLength(1);
+    } finally {
+        await browser.close();
+    }
+});
+
+/**
+ * Listens for the iframe navigation on The Internet's TinyMCE page and checks
+ * the child frame's URL reported by the event.
+ */
+test('page example onframenavigated', async () => {
+    const browser = await chromium.launch();
+
+    try {
+        const page = await browser.newPage();
+        let navigatedFrameUrl: string | undefined;
+
+        page.on('framenavigated', (frame) => {
+            if (frame !== page.mainFrame() && frame.url() === 'about:srcdoc') {
+                navigatedFrameUrl = frame.url();
+            }
+        });
+
+        await page.goto('https://the-internet.herokuapp.com/iframe', {
+            waitUntil: 'commit',
+        });
+
+        await expect.poll(() => navigatedFrameUrl, { timeout: 15000 }).toBe('about:srcdoc');
+    } finally {
+        await browser.close();
+    }
+});
+
+test('page example onload', async () => {
+    const browser = await chromium.launch();
+
+    try {
+        const context = await browser.newContext();
+        const page = await context.newPage();
+        page.on('domcontentloaded', () => console.log('on page load'));
+        await page.goto('https://the-internet.herokuapp.com/', { waitUntil: 'load' });
+    }
+    finally {
+        await browser.close();
+    }
+});
+
+/**
+ * Captures the uncaught JavaScript error raised on load by The Internet's
+ * JavaScript-error example page.
+ */
+test('page example onpageerror', async () => {
+    const browser = await chromium.launch();
+
+    try {
+        const page = await browser.newPage();
+        const pageErrors: string[] = [];
+
+        page.on('pageerror', (error) => {
+            pageErrors.push(error.message);
+        });
+
+        await page.goto('https://the-internet.herokuapp.com/javascript_error');
+
+        await expect.poll(() =>
+            pageErrors.some((message) => message.includes('xyz')),
+        ).toBe(true);
+    } finally {
+        await browser.close();
+    }
+});
+
+test('page example onpopup', async () => {
+    const browser = await chromium.launch();
+
+    try {
+        const page = await browser.newPage();
+        let popupPage: typeof page | undefined;
+        page.on('popup', (pageValue) => {
+            popupPage = pageValue;
+        });
+        await page.goto('https://the-internet.herokuapp.com/windows');
+        await page.getByRole('link', { name: 'Click Here' }).click();
+        await expect.poll(() => popupPage?.url(), { timeout: 15000 }).toBe(
+            'https://the-internet.herokuapp.com/windows/new',
+        );
+    }
+    finally {
+        await browser.close();
+    }
+
+});
+
+test('page example onrequest', async () => {
+    const browser = await chromium.launch();
+
+    try {
+        const page = await browser.newPage();
+        page.on('request', (request) => {
+            if (request.url() === 'https://the-internet.herokuapp.com/download') {
+                console.log('request loaded')
+            }
+        })
+        await page.goto('https://the-internet.herokuapp.com/');
+        await page.getByText('File Download', { exact: true }).click();
+
+    }
+
+
+
+    finally {
+        browser.close();
+    }
+
+});
+
+//HTTP Error responses, such as 404 or 503, are still successful responses from HTTP standpoint, so request will complete with page.on('requestfinished') event and not with page.on('requestfailed'). A request will only be considered failed when the client cannot get an HTTP response from the server, e.g. due to network error net::ERR_FAILED.
+test('page example onrequestfailed', async () => {
+    const browser = await chromium.launch();
+
+    try {
+        const context = await browser.newContext();
+        const page = await context.newPage();
+        const failedRequestUrls: string[] = [];
+
+        page.on('requestfailed', (request) => {
+            failedRequestUrls.push(request.url());
+        });
+
+        await context.setOffline(true);
+        await expect(page.goto('https://google.com')).rejects.toThrow(
+            'ERR_INTERNET_DISCONNECTED',
+        );
+        expect(failedRequestUrls.some((url) => url.startsWith('https://google.com'))).toBe(true);
+    } finally {
+        await browser.close();
+    }
+});
+
+/**
+ * Records completed network requests while loading a real website.
+ */
+test('page example onrequestfinished', async () => {
+    const browser = await chromium.launch();
+
+    try {
+        const page = await browser.newPage();
+        const url = 'https://the-internet.herokuapp.com/';
+        const finishedRequests: string[] = [];
+
+        page.on('requestfinished', (request) => {
+            finishedRequests.push(request.url());
+        });
+
+        await page.goto(url);
+        await expect.poll(() => finishedRequests).toContain(url);
+    } finally {
+        await browser.close();
+    }
+});
+
+/**
+ * Captures the HTTP response for a real website and checks its status.
+ */
+test('page example onresponse', async () => {
+    const browser = await chromium.launch();
+
+    try {
+        const page = await browser.newPage();
+        const url = 'https://the-internet.herokuapp.com/';
+        let status: number | undefined;
+
+        page.on('response', (response) => {
+            if (response.url() === url) {
+                status = response.status();
+            }
+        });
+
+        await page.goto(url);
+        await expect.poll(() => status).toBe(200);
+    } finally {
+        await browser.close();
+    }
+});
+
+/**
+ * Captures a WebSocket connection initiated by the page to a public echo server.
+ */
+test('page example onwebsocket', async () => {
+    const browser = await chromium.launch();
+
+    try {
+        const page = await browser.newPage();
+        const websocketUrl = 'wss://ws.postman-echo.com/raw';
+        let observedWebSocketUrl: string | undefined;
+
+        page.on('websocket', (webSocket) => {
+            observedWebSocketUrl = webSocket.url();
+        });
+
+        await page.evaluate((url) => {
+            new WebSocket(url);
+        }, websocketUrl);
+
+        await expect.poll(() => observedWebSocketUrl).toBe(websocketUrl);
+    } finally {
+        await browser.close();
+    }
+});
+
+/**
+ * Captures the dedicated Web Worker started by MDN's public worker demo.
+ */
+test('page example onworker', async () => {
+    const browser = await chromium.launch();
+
+    try {
+        const page = await browser.newPage();
+        const workerUrls: string[] = [];
+        const expectedWorkerUrl =
+            'https://mdn.github.io/dom-examples/web-workers/simple-web-worker/worker.js';
+
+        page.on('worker', (worker) => {
+            workerUrls.push(worker.url());
+        });
+
+        await page.goto('https://mdn.github.io/dom-examples/web-workers/simple-web-worker/');
+        await expect.poll(() => workerUrls).toContain(expectedWorkerUrl);
+    } finally {
+        await browser.close();
+    }
+});
