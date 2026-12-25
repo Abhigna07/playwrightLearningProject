@@ -24,7 +24,9 @@ Locating elements:
 Playwright comes with multiple built-in locators. To make tests resilient, we recommend prioritizing user-facing attributes and explicit contracts such as page.getByRole().
 
 example:
+```html
 <button>Sign in</button>
+```
 await page.getByRole('button', { name: 'Sign in' }).click();
 
 Every time a locator is used for an action, an up-to-date DOM element is located in the page. In the snippet below, the underlying DOM element will be located twice, once prior to every action. This means that if the DOM changes in between the calls due to re-render, the new element corresponding to the locator will be used.
@@ -39,10 +41,14 @@ ex:
 hovering causes the application to re-render the button.
 
 before hovering:
+```html
 <button id="old">Sign in</button>
+```
 
 After hovering:
+```html
 <button id="new">Sign in</button>
+```
 
 The original button was removed, and a new button was created.
 
@@ -62,203 +68,19 @@ const locator = page
 
 await locator.click();
 
-Locate by role:
-
-The page.getByRole() locator reflects how users and assistive technology perceive the page, for example whether some element is a button or a checkbox. When locating by role, you should usually pass the accessible name as well, so that the locator pinpoints the exact element.
-
-For example, consider the following DOM structure.
-
-<h3>Sign up</h3>
-<label>
-  <input type="checkbox" /> Subscribe
-</label>
-<br/>
-<button>Submit</button>
-
-await expect(page.getByRole('heading', { name: 'Sign up' })).toBeVisible();
-
-await page.getByRole('checkbox', { name: 'Subscribe' }).check();
-
-await page.getByRole('button', { name: /submit/i }).click(); // ignores case sensitivity
-
-Role locators include buttons, checkboxes, headings, links, lists, tables, and many more
-
-We recommend prioritizing role locators to locate elements, as it is the closest way to how users and assistive technology perceive the page
-
-Locate by label:
-Most form controls usually have dedicated labels that could be conveniently used to interact with the form. In this case, you can locate the control by its associated label using page.getByLabel().
-
-For example, consider the following DOM structure.
-<label>Password <input type="password" /></label>
-
-await page.getByLabel('Password').fill('secret');
-
-When to use label locators
-Use this locator when locating form fields.
-
-Locate by placeholder
-Inputs may have a placeholder attribute to hint to the user what value should be entered. You can locate such an input using page.getByPlaceholder().
-
-For example, consider the following DOM structure.
-<input type="email" placeholder="name@example.com" />
-await page
-    .getByPlaceholder('name@example.com')
-    .fill('playwright@microsoft.com');
-
-When to use placeholder locators:
-
-Use this locator when locating form elements that do not have labels but do have placeholder texts.
-
-Locate by text:
-
-Find an element by the text it contains. You can match by a substring, exact string, or a regular expression when using page.getByText().
-
-For example, consider the following DOM structure.
-<span>Welcome, John</span>
-
-You can locate the element by the text it contains:
-await expect(page.getByText('Welcome, John')).toBeVisible();// case insensitive
-Set an exact match:
-await expect(page.getByText('Welcome, John', { exact: true })).toBeVisible();
-Match with a regular expression:
-await expect(page.getByText(/welcome, [A-Za-z]+$/i)).toBeVisible();
-
-Matching by text always normalizes whitespace, even with exact match. For example, it turns multiple spaces into one, turns line breaks into spaces and ignores leading and trailing whitespace.
-
-We recommend using text locators to find non interactive elements like div, span, p, etc. For interactive elements like button, a, input, etc. use role locators.
-
-Locate by alt text:
-
-All images should have an alt attribute that describes the image. You can locate an image based on the text alternative using page.getByAltText().
-
-For example, consider the following DOM structure.
-
-<img alt="playwright logo" src="/img/playwright-logo.svg" width="100" />
-
-await page.getByAltText('playwright logo').click();
-
-Use this locator when your element supports alt text such as img and area elements.
-
-
-Parallelism
-Parameterize tests
-Projects
-Reporters
-Retries
-Sharding
-Timeouts
-TypeScript
-UI Mode
-Web server
-Guides
-Library
-Accessibility testing
-Actions
-Assertions
-API testing
-Authentication
-Auto-waiting
-Best Practices
-Browsers
-Chrome extensions
-Clock
-Component testing
-Debugging Tests
-Dialogs
-Downloads
-Evaluating JavaScript
-Events
-Extensibility
-Frames
-Handles
-Isolation
-Locators
-Mock APIs
-Mock browser APIs
-Navigations
-Network
-Other locators
-Pages
-Page object models
-Screenshots
-Service Workers
-Snapshot testing
-Test generator
-Touch events (legacy)
-Trace viewer
-Videos
-Visual comparisons
-WebView2
-Migration
-Integrations
-Supported languages
-GuidesLocators
-Locators
-Introduction
-Locators are the central piece of Playwright's auto-waiting and retry-ability. In a nutshell, locators represent a way to find element(s) on the page at any moment.
-
-Quick Guide
-These are the recommended built-in locators.
-
-page.getByRole() to locate by explicit and implicit accessibility attributes.
-page.getByText() to locate by text content.
-page.getByLabel() to locate a form control by associated label's text.
-page.getByPlaceholder() to locate an input by placeholder.
-page.getByAltText() to locate an element, usually image, by its text alternative.
-page.getByTitle() to locate an element by its title attribute.
-page.getByTestId() to locate an element based on its data-testid attribute (other attributes can be configured).
-await page.getByLabel('User Name').fill('John');
-
-await page.getByLabel('Password').fill('secret-password');
-
-await page.getByRole('button', { name: 'Sign in' }).click();
-
-await expect(page.getByText('Welcome, John!')).toBeVisible();
-
-Locating elements
-Playwright comes with multiple built-in locators. To make tests resilient, we recommend prioritizing user-facing attributes and explicit contracts such as page.getByRole().
-
-For example, consider the following DOM structure.
-
-<button>Sign in</button>
-
-Locate the element by its role of button with name "Sign in".
-
-await page.getByRole('button', { name: 'Sign in' }).click();
-
-note
-Use the code generator to generate a locator, and then edit it as you'd like.
-
-Every time a locator is used for an action, an up-to-date DOM element is located in the page. In the snippet below, the underlying DOM element will be located twice, once prior to every action. This means that if the DOM changes in between the calls due to re-render, the new element corresponding to the locator will be used.
-
-const locator = page.getByRole('button', { name: 'Sign in' });
-
-await locator.hover();
-await locator.click();
-
-Note that all methods that create a locator, such as page.getByLabel(), are also available on the Locator and FrameLocator classes, so you can chain them and iteratively narrow down your locator.
-
-const locator = page
-    .frameLocator('#my-frame')
-    .getByRole('button', { name: 'Sign in' });
-
-await locator.click();
-
 Locate by role
 The page.getByRole() locator reflects how users and assistive technology perceive the page, for example whether some element is a button or a checkbox. When locating by role, you should usually pass the accessible name as well, so that the locator pinpoints the exact element.
 
 For example, consider the following DOM structure.
 
-Sign up
- Subscribe
-
-
+```html
 <h3>Sign up</h3>
 <label>
   <input type="checkbox" /> Subscribe
 </label>
 <br/>
 <button>Submit</button>
+```
 
 You can locate each element by its implicit role:
 
@@ -268,7 +90,7 @@ await page.getByRole('checkbox', { name: 'Subscribe' }).check();
 
 await page.getByRole('button', { name: /submit/i }).click();
 
-Role locators include buttons, checkboxes, headings, links, lists, tables, and many more and follow W3C specifications for ARIA role, ARIA attributes and accessible name. Note that many html elements like <button> have an implicitly defined role that is recognized by the role locator.
+Role locators include buttons, checkboxes, headings, links, lists, tables, and many more and follow W3C specifications for ARIA role, ARIA attributes and accessible name. Note that many html elements like `<button>` have an implicitly defined role that is recognized by the role locator.
 
 Note that role locators do not replace accessibility audits and conformance tests, but rather give early feedback about the ARIA guidelines.
 
@@ -280,8 +102,9 @@ Most form controls usually have dedicated labels that could be conveniently used
 
 For example, consider the following DOM structure.
 
-Password 
+```html
 <label>Password <input type="password" /></label>
+```
 
 
 You can fill the input after locating it by the label text:
@@ -296,8 +119,9 @@ Inputs may have a placeholder attribute to hint to the user what value should be
 
 For example, consider the following DOM structure.
 
-name@example.com
+```html
 <input type="email" placeholder="name@example.com" />
+```
 
 You can fill the input after locating it by the placeholder text:
 
@@ -313,8 +137,9 @@ Find an element by the text it contains. You can match by a substring, exact str
 
 For example, consider the following DOM structure.
 
-Welcome, John
+```html
 <span>Welcome, John</span>
+```
 
 You can locate the element by the text it contains:
 
@@ -341,8 +166,9 @@ All images should have an alt attribute that describes the image. You can locate
 
 For example, consider the following DOM structure.
 
-playwright logo
+```html
 <img alt="playwright logo" src="/img/playwright-logo.svg" width="100" />
+```
 
 You can click on the image after locating it by the text alternative:
 
@@ -354,7 +180,9 @@ Use this locator when your element supports alt text such as img and area elemen
 Locate by title :
 Locate an element with a matching title attribute using page.getByTitle().
 
+```html
 <span title='Issues count'>25 issues</span>
+```
 
 await expect(page.getByTitle('Issues count')).toHaveText('25 issues');
 
@@ -366,7 +194,9 @@ Testing by test ids is the most resilient way of testing as even if your text or
 
 For example, consider the following DOM structure.
 
+```html
 <button data-testid="directions">Itinéraire</button>
+```
 
 await page.getByTestId('directions').click();
 
@@ -389,7 +219,9 @@ export default defineConfig({
 
 In your html you can now use data-pw as your test id instead of the default data-testid.
 
+```html
 <button data-pw="directions">Itinéraire</button>
+```
 
 await page.getByTestId('directions').click();
 
@@ -425,19 +257,23 @@ Closed-mode shadow roots are not supported.
 
 Consider the following example with a custom web component:
 
+```html
 <x-details role=button aria-expanded=true aria-controls=inner-details>
   <div>Title</div>
   #shadow-root
     <div id=inner-details>Details</div>
 </x-details>
+```
 
 await page.getByText('Details').click();
 
+```html
 <x-details role=button aria-expanded=true aria-controls=inner-details>
   <div>Title</div>
   #shadow-root
     <div id=inner-details>Details</div>
 </x-details>
+```
 
 await page.locator('x-details', { hasText: 'Details' }).click();
 
@@ -467,6 +303,7 @@ Filtering Locators:
 
 Consider the following DOM structure where we want to click on the buy button of the second product card. We have a few options in order to filter the locators to get the right one.
 
+```html
 <ul>
   <li>
     <h3>Product 1</h3>
@@ -477,6 +314,7 @@ Consider the following DOM structure where we want to click on the buy button of
     <button>Add to cart</button>
   </li>
 </ul>
+```
 
 Filter by text
 Locators can be filtered by text with the locator.filter() method. It will search for a particular string somewhere inside the element, possibly in a descendant element, case-insensitively. You can also pass a regular expression.
@@ -505,6 +343,7 @@ Filter by child/descendant:
 
 Locators support an option to only select elements that have or have not a descendant matching another locator. You can therefore filter by any other locator such as a locator.getByRole(), locator.getByTestId(), locator.getByText() etc.
 
+```html
 <ul>
   <li>
     <h3>Product 1</h3>
@@ -515,6 +354,7 @@ Locators support an option to only select elements that have or have not a desce
     <button>Add to cart</button>
   </li>
 </ul>
+```
 
 await page
     .getByRole('listitem')
@@ -529,7 +369,7 @@ await page
     .filter({ has: page.getByRole('heading', { name: 'Product 2' }) }))
     .toHaveCount(1);
 
-    The filtering locator must be relative to the original locator and is queried starting with the original locator match, not the document root. Therefore, the following will not work, because the filtering locator starts matching from the <ul> list element that is outside of the <li> list item matched by the original locator:
+    The filtering locator must be relative to the original locator and is queried starting with the original locator match, not the document root. Therefore, the following will not work, because the filtering locator starts matching from the `<ul>` list element that is outside of the `<li>` list item matched by the original locator:
 
     // ✖ WRONG // ul means list li means list item
 await expect(page
@@ -595,8 +435,10 @@ It's usually better to find a more reliable way to uniquely identify the element
 
 onsider a page with two buttons, the first invisible and the second visible.
 
+```html
 <button style='display: none'>Invisible</button>
 <button>Visible</button>
+```
 
 This will find both buttons and throw a strictness violation error:
 
@@ -614,11 +456,13 @@ You can assert locators in order to count the items in a list.
 
 For example, consider the following DOM structure:
 
+```html
 <ul>
   <li>apple</li>
   <li>banana</li>
   <li>orange</li>
 </ul>
+```
 
 await expect(page.getByRole('listitem')).toHaveCount(3);
 
@@ -627,11 +471,13 @@ You can assert locators in order to find all the text in a list.
 
 For example, consider the following DOM structure:
 
+```html
 <ul>
   <li>apple</li>
   <li>banana</li>
   <li>orange</li>
 </ul>
+```
 
 Use expect(locator).toHaveText() to ensure that the list has the text "apple", "banana" and "orange"
 
@@ -648,11 +494,13 @@ Use the page.getByText() method to locate an element in a list by its text conte
 
 For example, consider the following DOM structure:
 
+```html
 <ul>
   <li>apple</li>
   <li>banana</li>
   <li>orange</li>
 </ul>
+```
 
 await page.getByText('orange').click();
 
@@ -662,11 +510,13 @@ Use the locator.filter() to locate a specific item in a list.
 
 For example, consider the following DOM structure:
 
+```html
 <ul>
   <li>apple</li>
   <li>banana</li>
   <li>orange</li>
 </ul>
+```
 
 await page
     .getByRole('listitem')
@@ -679,11 +529,13 @@ Use the page.getByTestId() method to locate an element in a list. You may need t
 
 For example, consider the following DOM structure:
 
+```html
 <ul>
   <li data-testid='apple'>apple</li>
   <li data-testid='banana'>banana</li>
   <li data-testid='orange'>orange</li>
 </ul>
+```
 
 await page.getByTestId('orange').click();
 
@@ -700,6 +552,7 @@ When you have elements with various similarities, you can use the locator.filter
 
 For example, consider the following DOM structure:
 
+```html
 <ul>
   <li>
     <div>John</div>
@@ -718,6 +571,7 @@ For example, consider the following DOM structure:
     <div><button>Say goodbye</button></div>
   </li>
 </ul>
+```
 
 To take a screenshot of the row with "Mary" and "Say goodbye":
 

@@ -16,13 +16,13 @@ Playwright include a number of CSS pseudo-classes to match elements by their tex
 
 article:has-text("Playwright") - the :has-text() matches any element containing specified text somewhere inside, possibly in a child or a descendant element. Matching is case-insensitive, trims whitespace and searches for a substring.
 
-For example, article:has-text("Playwright") matches <article><div>Playwright</div></article>.
+For example, article:has-text("Playwright") matches `<article><div>Playwright</div></article>`.
 
-Note that :has-text() should be used together with other CSS specifiers, otherwise it will match all the elements containing specified text, including the <body>.
+Note that :has-text() should be used together with other CSS specifiers, otherwise it will match all the elements containing specified text, including the `<body>`.
 
-// Wrong, will match many elements including <body>
+// Wrong, will match many elements including `<body>`
 await page.locator(':has-text("Playwright")').click();
-// Correct, only matches the <article> element
+// Correct, only matches the `<article>` element
 await page.locator('article:has-text("Playwright")').click();
 
 #nav-bar :text("Home") - the :text() pseudo-class matches the smallest element containing specified text. Matching is case-insensitive, trims whitespace and searches for a substring.
@@ -31,6 +31,7 @@ For example, this will find an element with text "Home" somewhere inside the #na
 
 await page.locator('#nav-bar :text("Home")').click();
 
+```html
 <div id="nav-bar">
     <div class="menu">
         <a href="/home">
@@ -38,47 +39,50 @@ await page.locator('#nav-bar :text("Home")').click();
         </a>
     </div>
 </div>
+```
 
 Although the div, a, and span all contain the text "Home" through their descendants, Playwright selects the span because it is the smallest matching element.
 
 await page.locator('#nav-bar :text("Home")').click(); 
 /*
-Clicks the <span>Home</span> element.
+Clicks the `<span>Home</span>` element.
 Because the span is inside a link, clicking it normally activates the link.
 */
 
 Difference between :text() and :has-text()
 
+```html
 <div class="container">
     <p>
         <span>Home</span>
     </p>
 </div>
+```
 
 using:text
 
-page.locator('div.container :text("Home")'); // Selects the <span>.
+page.locator('div.container :text("Home")'); // Selects the `<span>`.
 
 Using :has-text():
 
 page.locator('div.container:has-text("Home")');
 
-Selects the <div class="container">.
+Selects the `<div class="container">`.
 
 
 #nav-bar :text-is("Home") - the :text-is() pseudo-class matches the smallest element with exact text. Exact matching is case-sensitive, trims whitespace and searches for the full string.
 
-For example, :text-is("Log") does not match <button>Log in</button> because <button> contains a single text node "Log in" that is not equal to "Log". However, :text-is("Log") matches <button> Log <span>in</span></button>, because <button> contains a text node " Log ".
+For example, :text-is("Log") does not match `<button>Log in</button>` because `<button>` contains a single text node "Log in" that is not equal to "Log". However, :text-is("Log") matches `<button> Log <span>in</span></button>`, because `<button>` contains a text node " Log ".
 
-Similarly, :text-is("Download") will not match <button>download</button> because it is case-sensitive.
+Similarly, :text-is("Download") will not match `<button>download</button>` because it is case-sensitive.
 
 #nav-bar :text-matches("reg?ex", "i") - the :text-matches() pseudo-class matches the smallest element with text content matching the JavaScript-like regex.
 
-For example, :text-matches("Log\s*in", "i") matches <button>Login</button> and <button>log IN</button>.
+For example, :text-matches("Log\s*in", "i") matches `<button>Login</button>` and `<button>log IN</button>`.
 
 Text matching always normalizes whitespace. For example, it turns multiple spaces into one, turns line breaks into spaces and ignores leading and trailing whitespace.
 
-Input elements of the type button and submit are matched by their value instead of text content. For example, :text("Log in") matches <input type=button value="Log in">.
+Input elements of the type button and submit are matched by their value instead of text content. For example, :text("Log in") matches `<input type=button value="Log in">`.
 
 CSS: matching only visible elements
 
@@ -88,8 +92,10 @@ Prefer the locator.visible() shortcut over the :visible pseudo-class.
 
 Consider a page with two buttons, first invisible and second visible.
 
+```html
 <button style='display: none'>Invisible</button>
 <button>Visible</button>
+```
 
 This will find both buttons and throw a strictness violation error:
 
@@ -103,7 +109,7 @@ CSS: elements that contain other elements:
 
 The :has() pseudo-class is a CSS pseudo-class. It returns an element if any of the selectors passed as parameters relative to the :scope of the given element match at least one element.
 
-Following snippet returns text content of an <article> element that has a <div class=promo> inside.
+Following snippet returns text content of an `<article>` element that has a `<div class=promo>` inside.
 
 await page.locator('article:has(div.promo)').textContent();
 
@@ -111,7 +117,7 @@ CSS: elements matching one of the conditions:
 
 Comma-separated list of CSS selectors will match all elements that can be selected by one of the selectors in that list.
 
-// Clicks a <button> that has either a "Log in" or "Sign in" text.
+// Clicks a `<button>` that has either a "Log in" or "Sign in" text.
 await page.locator('button:has-text("Log in"), button:has-text("Sign in")').click();
 
 CSS: matching elements based on layout
@@ -134,7 +140,7 @@ Layout pseudo-classes use bounding client rect to compute distance and relative 
 :below(div > button) - Matches elements that are below any of the elements matching the inner selector, at any horizontal position.
 :near(div > button) - Matches elements that are near (within 50 CSS pixels) any of the elements matching the inner selector.
 
-Note that resulting matches are sorted by their distance to the anchor element, so you can use locator.first() to pick the closest one. This is only useful if you have something like a list of similar elements, where the closest is obviously the right one. However, using locator.first() in other cases most likely won't work as expected - it will not target the element you are searching for, but some other element that happens to be the closest like a random empty <div>, or an element that is scrolled out and is not currently visible.
+Note that resulting matches are sorted by their distance to the anchor element, so you can use locator.first() to pick the closest one. This is only useful if you have something like a list of similar elements, where the closest is obviously the right one. However, using locator.first() in other cases most likely won't work as expected - it will not target the element you are searching for, but some other element that happens to be the closest like a random empty `<div>`, or an element that is scrolled out and is not currently visible.
 
 // Fill an input to the right of "Username".
 await page.locator('input:right-of(:text("Username"))').fill('value');
@@ -153,6 +159,7 @@ It is usually possible to distinguish elements by some attribute or text content
 
 Sometimes page contains a number of similar elements, and it is hard to select a particular one. For example:
 
+```html
 <section>
   <button>Buy</button>
 </section>
@@ -166,6 +173,7 @@ Sometimes page contains a number of similar elements, and it is hard to select a
     <button>Buy</button>
   </div>
 </div>
+```
 
 In this case, :nth-match(:text("Buy"), 3) will select the third button from the snippet above. Note that index is one-based.
 
@@ -193,10 +201,12 @@ Parent element locator:
 
 When you need to target a parent element of some other element, most of the time you should locator.filter() by the child locator. For example, consider the following DOM structure:
 
+```html
 <li><label>Hello</label></li>
 <li><label>World</label></li>
+```
 
-If you'd like to target the parent <li> of a label with text "Hello", using locator.filter() works best:
+If you'd like to target the parent `<li>` of a label with text "Hello", using locator.filter() works best:
 
 const child = page.getByText('Hello');
 const parent = page.getByRole('listitem').filter({ has: child });
@@ -207,24 +217,26 @@ const parent = page.getByText('Hello').locator('xpath=..');
 
 //xpath= specifies the XPath selector.
 .. means move one level upward in the DOM.
-Therefore, it selects the parent <li> element.
+Therefore, it selects the parent `<li>` element.
 
 Moving multiple levels upward
+```html
 <div id="container">
     <section>
         <p>Hello</p>
     </section>
 </div>
+```
 
 immediate parent:
 const parent = page.getByText('Hello').locator('xpath=..');
-Selects <section>.
+Selects `<section>`.
 
 Example 2: Grandparent
 
 const grandparent = page.getByText('Hello').locator('xpath=../..');
 
-Selects <div id="container">.
+Selects `<div id="container">`.
 
 XPath locator:
 
@@ -257,7 +269,7 @@ We recommend locating by label text instead of relying to label-to-control retar
 
 Targeted input actions in Playwright automatically distinguish between labels and controls, so you can target the label to perform an action on the associated control.
 
-For example, consider the following DOM structure: <label for="password">Password:</label><input id="password" type="password">. You can target the label by its "Password" text using page.getByText(). However, the following actions will be performed on the input instead of the label:
+For example, consider the following DOM structure: `<label for="password">Password:</label><input id="password" type="password">`. You can target the label by its "Password" text using page.getByText(). However, the following actions will be performed on the input instead of the label:
 
 locator.click() will click the label and automatically focus the input field;
 locator.fill() will fill the input field;
@@ -283,33 +295,19 @@ await page.locator('text=Log in').click();
 
 Legacy text locator has a few variations:
 
-text=Log in - default matching is case-insensitive, trims whitespace and searches for a substring. For example, text=Log matches <button>Log in</button>.
-
-await page.locator('text=Log in').click();
-
-Legacy text locator
-warning
-We recommend the modern text locator instead.
-
-Legacy text locator matches elements that contain passed text.
-
-await page.locator('text=Log in').click();
-
-Legacy text locator has a few variations:
-
-text=Log in - default matching is case-insensitive, trims whitespace and searches for a substring. For example, text=Log matches <button>Log in</button>.
+text=Log in - default matching is case-insensitive, trims whitespace and searches for a substring. For example, text=Log matches `<button>Log in</button>`.
 
 await page.locator('text=Log in').click();
 
 text="Log in" - text body can be escaped with single or double quotes to search for a text node with exact content after trimming whitespace.
 
-For example, text="Log" does not match <button>Log in</button> because <button> contains a single text node "Log in" that is not equal to "Log". However, text="Log" matches <button> Log <span>in</span></button>, because <button> contains a text node " Log ". This exact mode implies case-sensitive matching, so text="Download" will not match <button>download</button>.
+For example, text="Log" does not match `<button>Log in</button>` because `<button>` contains a single text node "Log in" that is not equal to "Log". However, text="Log" matches `<button> Log <span>in</span></button>`, because `<button>` contains a text node " Log ". This exact mode implies case-sensitive matching, so text="Download" will not match `<button>download</button>`.
 
 Quoted body follows the usual escaping rules, e.g. use \" to escape double quote in a double-quoted string: text="foo\"bar".
 
 await page.locator('text="Log in"').click();
 
-/Log\s*in/i - body can be a JavaScript-like regex wrapped in / symbols. For example, text=/Log\s*in/i matches <button>Login</button> and <button>log IN</button>.
+/Log\s*in/i - body can be a JavaScript-like regex wrapped in / symbols. For example, text=/Log\s*in/i matches `<button>Login</button>` and `<button>log IN</button>`.
 
 await page.locator('text=/Log\\s*in/i').click();
 
@@ -320,7 +318,7 @@ note
 Matching always normalizes whitespace. For example, it turns multiple spaces into one, turns line breaks into spaces and ignores leading and trailing whitespace.
 
 note
-Input elements of the type button and submit are matched by their value instead of text content. For example, text=Log in matches <input type=button value="Log in">.
+Input elements of the type button and submit are matched by their value instead of text content. For example, text=Log in matches `<input type=button value="Log in">`.
 
 id, data-testid, data-test-id, data-test selectors
 
@@ -374,9 +372,11 @@ document
 
     What if >> is part of the actual text?
 
+```html
 <div>
     <p>some >> text</p>
 </div>
+```
 
 await page.locator('text="some >> text"').click();
 
@@ -397,31 +397,37 @@ By default, chained selectors resolve to an element queried by the last selector
 For example, css=article >> text=Hello captures the element with the text Hello, and *css=article >> text=Hello (note the *) captures the article element that contains some element with the text Hello.
 
 example:
+```html
 <article id="article1">
     <h2>Welcome</h2>
     <p>Hello</p>
     <button>Read More</button>
 </article>
+```
 
+```html
 <article id="article2">
     <h2>About Us</h2>
     <p>World</p>
     <button>Learn More</button>
 </article>
+```
 
 Without * (Normal chaining)
 
 const element = page.locator('css=article >> text=Hello');
 
 Step-by-step
-css=article finds both <article> elements.
+css=article finds both `<article>` elements.
 >> searches inside those articles.
 text=Hello finds the element containing "Hello".
-Playwright returns the <p> element, because it is the final match.
+Playwright returns the `<p>` element, because it is the final match.
 
 Result:
 
+```html
 <p>Hello</p>
+```
 
 With * (Intermediate match)
 
@@ -431,15 +437,17 @@ Step-by-step:
 
 *css=article tells Playwright to capture the matching article.
 >> text=Hello checks whether the article contains an element matching "Hello".
-Instead of returning <p>Hello</p>, Playwright returns the corresponding <article>.
+Instead of returning `<p>Hello</p>`, Playwright returns the corresponding `<article>`.
 
 Result:
 
+```html
 <article id="article1">
     <h2>Welcome</h2>
     <p>Hello</p>
     <button>Read More</button>
 </article>
+```
 
 
 
