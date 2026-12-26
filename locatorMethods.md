@@ -1095,11 +1095,11 @@ await locator.innerText(options);
   **Returns**
    - `Promise<string>`
 
-   **inputValue**
+**inputValue**
 
    Returns the value for the matching <input> or <textarea> or <select> element.
 
-Asserting value
+**Asserting value**
 
 > [!NOTE]
 > If you need to assert an input value, prefer `expect(locator).toHaveValue()` to avoid flakiness.
