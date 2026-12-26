@@ -1058,8 +1058,9 @@ await locator.innerHTML(options);
     - Defaults to `0` (no timeout).
     - The default can be changed with the `actionTimeout` config option or by using `browserContext.setDefaultTimeout()` or `page.setDefaultTimeout()`.
 
-  **Returns**
-  - `Promise<string>`
+**Returns**
+
+- `Promise<string>`
 
 **innerText**
 
@@ -1092,12 +1093,13 @@ await locator.innerText(options);
     - Defaults to `0` (no timeout).
     - The default can be changed with the `actionTimeout` config option or by using `browserContext.setDefaultTimeout()` or `page.setDefaultTimeout()`.
 
-  **Returns**
-   - `Promise<string>`
+**Returns**
+
+- `Promise<string>`
 
 **inputValue**
 
-   Returns the value for the matching <input> or <textarea> or <select> element.
+Returns the value for the matching `<input>`, `<textarea>`, or `<select>` element.
 
 **Asserting value**
 
@@ -1110,103 +1112,7 @@ await locator.innerText(options);
 ```typescript
 const value = await page.getByRole('textbox').inputValue();
 ```
-**Arguments**
 
-- `options` (`Object`, optional)
-  - `signal` (`AbortSignal`, optional; added in v1.62)
-    - Allows you to cancel the operation using an `AbortSignal`.
-    - If the signal is aborted, the operation is aborted and throws an error.
-    - Providing a signal does not disable the default timeout.
-    - Change the timeout with `browserContext.setDefaultTimeout()` or `page.setDefaultTimeout()`.
-    - Pass `timeout: 0` to disable the timeout entirely.
-  - `timeout` (`number`, optional)
-    - Maximum time in milliseconds.
-    - Defaults to `0` (no timeout).
-    - The default can be changed with the `actionTimeout` config option or by using `browserContext.setDefaultTimeout()` or `page.setDefaultTimeout()`.
-
-  **Returns**
-    - `Promise<string>`
-
-  **Details**
-
-  Throws elements that are not an input, textarea or a select. However, if the element is inside the <label> element that has an associated control, returns the value of the control.
-
-  **isChecked**
-
-  Returns whether the element is checked. Throws if the element is not a checkbox or radio input.
-
-Asserting checked state
-
-> [!NOTE]
-> If you need to assert that a checkbox is checked, prefer `expect(locator).toBeChecked()` to avoid flakiness.
-> See the assertions guide for more details.
-
-**Usage**
-```typescript
-const checked = await page.getByRole('checkbox').isChecked();
-```
-**Arguments**
-- `options` (`Object`, optional)
-  - `signal` (`AbortSignal`, optional; added in v1.62)
-    - Allows you to cancel the operation using an `AbortSignal`.
-    - If the signal is aborted, the operation is aborted and throws an error.
-    - Providing a signal does not disable the default timeout.
-    - Change the timeout with `browserContext.setDefaultTimeout()` or `page.setDefaultTimeout()`.
-    - Pass `timeout: 0` to disable the timeout entirely.
-  - `timeout` (`number`, optional)
-    - Maximum time in milliseconds.
-    - Defaults to `0` (no timeout).
-    - The default can be changed with the `actionTimeout` config option or by using `browserContext.setDefaultTimeout()` or `page.setDefaultTimeout()`.
-
-  **Returns**
-      - `Promise<boolean>`
-
-**isDisabled**
-Returns whether the element is disabled, the opposite of enabled.
-
-Asserting disabled state
-
-> [!NOTE]
-> If you need to assert that an element is disabled, prefer `expect(locator).toBeDisabled()` to avoid flakiness.
-> See the assertions guide for more details.
-
-**Usage**
-
-```typescript
-const disabled = await page.getByRole('button').isDisabled();
-```
-**Arguments**
-
-- `options` (`Object`, optional)
-  - `signal` (`AbortSignal`, optional; added in v1.62)
-    - Allows you to cancel the operation using an `AbortSignal`.
-    - If the signal is aborted, the operation is aborted and throws an error.
-    - Providing a signal does not disable the default timeout.
-    - Change the timeout with `browserContext.setDefaultTimeout()` or `page.setDefaultTimeout()`.
-    - Pass `timeout: 0` to disable the timeout entirely.
-  - `timeout` (`number`, optional)
-    - Maximum time in milliseconds.
-    - Defaults to `0` (no timeout).
-    - The default can be changed with the `actionTimeout` config option or by using `browserContext.setDefaultTimeout()` or `page.setDefaultTimeout()`.
-
-**Returns:**
-- `Promise<boolean>`
-
-**isEditable**
-
-Returns whether the element is editable. If the target element is not an <input>, <textarea>, <select>, [contenteditable] and does not have a role allowing [aria-readonly], this method throws an error.
-
-Asserting editable state
-
-> [!NOTE]
-> If you need to assert that an element is editable, prefer `expect(locator).toBeEditable()` to avoid flakiness.
-> See the assertions guide for more details.
-
-**Usage**
-
-```typescript
-const editable = await page.getByRole('textbox').isEditable();
-```
 **Arguments**
 
 - `options` (`Object`, optional)
@@ -1222,6 +1128,119 @@ const editable = await page.getByRole('textbox').isEditable();
     - The default can be changed with the `actionTimeout` config option or by using `browserContext.setDefaultTimeout()` or `page.setDefaultTimeout()`.
 
 **Returns**
+
+- `Promise<string>`
+
+**Details**
+
+- Throws for elements that are not an `<input>`, `<textarea>`, or `<select>`.
+- If the element is inside a `<label>` that has an associated control, returns the value of the associated control.
+
+**isChecked**
+
+Returns whether the element is checked.
+
+- Throws if the element is not a checkbox or radio input.
+
+Asserting checked state
+
+> [!NOTE]
+> If you need to assert that a checkbox is checked, prefer `expect(locator).toBeChecked()` to avoid flakiness.
+> See the assertions guide for more details.
+
+**Usage**
+
+```typescript
+const checked = await page.getByRole('checkbox').isChecked();
+```
+
+**Arguments**
+
+- `options` (`Object`, optional)
+  - `signal` (`AbortSignal`, optional; added in v1.62)
+    - Allows you to cancel the operation using an `AbortSignal`.
+    - If the signal is aborted, the operation is aborted and throws an error.
+    - Providing a signal does not disable the default timeout.
+    - Change the timeout with `browserContext.setDefaultTimeout()` or `page.setDefaultTimeout()`.
+    - Pass `timeout: 0` to disable the timeout entirely.
+  - `timeout` (`number`, optional)
+    - Maximum time in milliseconds.
+    - Defaults to `0` (no timeout).
+    - The default can be changed with the `actionTimeout` config option or by using `browserContext.setDefaultTimeout()` or `page.setDefaultTimeout()`.
+
+**Returns**
+
+- `Promise<boolean>`
+
+**isDisabled**
+
+Returns whether the element is disabled, the opposite of enabled.
+
+Asserting disabled state
+
+> [!NOTE]
+> If you need to assert that an element is disabled, prefer `expect(locator).toBeDisabled()` to avoid flakiness.
+> See the assertions guide for more details.
+
+**Usage**
+
+```typescript
+const disabled = await page.getByRole('button').isDisabled();
+```
+
+**Arguments**
+
+- `options` (`Object`, optional)
+  - `signal` (`AbortSignal`, optional; added in v1.62)
+    - Allows you to cancel the operation using an `AbortSignal`.
+    - If the signal is aborted, the operation is aborted and throws an error.
+    - Providing a signal does not disable the default timeout.
+    - Change the timeout with `browserContext.setDefaultTimeout()` or `page.setDefaultTimeout()`.
+    - Pass `timeout: 0` to disable the timeout entirely.
+  - `timeout` (`number`, optional)
+    - Maximum time in milliseconds.
+    - Defaults to `0` (no timeout).
+    - The default can be changed with the `actionTimeout` config option or by using `browserContext.setDefaultTimeout()` or `page.setDefaultTimeout()`.
+
+**Returns:**
+
+- `Promise<boolean>`
+
+**isEditable**
+
+Returns whether the element is editable.
+
+- Throws if the target is not an `<input>`, `<textarea>`, `<select>`, or `[contenteditable]` element.
+- Throws if the element does not have a role that allows `[aria-readonly]`.
+
+Asserting editable state
+
+> [!NOTE]
+> If you need to assert that an element is editable, prefer `expect(locator).toBeEditable()` to avoid flakiness.
+> See the assertions guide for more details.
+
+**Usage**
+
+```typescript
+const editable = await page.getByRole('textbox').isEditable();
+```
+
+**Arguments**
+
+- `options` (`Object`, optional)
+  - `signal` (`AbortSignal`, optional; added in v1.62)
+    - Allows you to cancel the operation using an `AbortSignal`.
+    - If the signal is aborted, the operation is aborted and throws an error.
+    - Providing a signal does not disable the default timeout.
+    - Change the timeout with `browserContext.setDefaultTimeout()` or `page.setDefaultTimeout()`.
+    - Pass `timeout: 0` to disable the timeout entirely.
+  - `timeout` (`number`, optional)
+    - Maximum time in milliseconds.
+    - Defaults to `0` (no timeout).
+    - The default can be changed with the `actionTimeout` config option or by using `browserContext.setDefaultTimeout()` or `page.setDefaultTimeout()`.
+
+**Returns**
+
 - `Promise<boolean>`
 
 **isEnabled**
@@ -1239,6 +1258,7 @@ Asserting enabled state
 ```typescript
 const enabled = await page.getByRole('button').isEnabled();
 ```
+
 **Arguments**
 
 - `options` (`Object`, optional)
@@ -1254,6 +1274,7 @@ const enabled = await page.getByRole('button').isEnabled();
     - The default can be changed with the `actionTimeout` config option or by using `browserContext.setDefaultTimeout()` or `page.setDefaultTimeout()`.
 
 **Returns**
+
 - `Promise<boolean>`
 
 **isHidden**
@@ -1281,6 +1302,7 @@ const hidden = await page.getByRole('button').isHidden();
     - `locator.isHidden()` does not wait for the element to become hidden and returns immediately.
 
 **Returns**
+
 - `Promise<boolean>`
 
 **isVisible**
@@ -1298,6 +1320,7 @@ Asserting visibility
 ```typescript
 const visible = await page.getByRole('button').isVisible();
 ```
+
 **Arguments**
 
 - `options` (`Object`, optional)
@@ -1306,7 +1329,8 @@ const visible = await page.getByRole('button').isVisible();
     - This option is ignored.
     - `locator.isVisible()` does not wait for the element to become visible and returns immediately.
 
-  **Returns**
+**Returns**
+
 - `Promise<boolean>`
 
 **last**
