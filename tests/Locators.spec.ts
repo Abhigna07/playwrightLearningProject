@@ -698,6 +698,31 @@ test('locator example normalize', async () => {
     }
 });
 
+test('locator example or', async () => {
+    const browser = await chromium.launch();
+
+    try {
+        const context = await browser.newContext();
+        const page = await context.newPage();
+        await page.setContent(`
+            <button type="button">Save</button>
+            <div role="dialog">Confirm security settings</div>
+        `);
+
+        const saveButton = page.getByRole('button', { name: 'Save' });
+        const securityDialog = page.getByText('Confirm security settings');
+        const saveOrDialog = saveButton.or(securityDialog);
+
+        await expect(saveOrDialog.first()).toBeVisible();
+        await expect(saveButton).toBeVisible();
+        await expect(securityDialog).toBeVisible();
+    } finally {
+        await browser.close();
+    }
+});
+
+
+
 
 
 
