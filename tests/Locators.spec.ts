@@ -1045,3 +1045,27 @@ test('locator example waitForFunction', async () => {
         await browser.close();
     }
 });
+
+/**
+ * Demonstrates using within() to select the second cell independently in each table row.
+ */
+test('locator example within', async () => {
+    const browser = await chromium.launch();
+
+    try {
+        const context = await browser.newContext();
+        const page = await context.newPage();
+        await page.setContent(`
+            <table>
+                <tr><td>Apple</td><td>$1</td></tr>
+                <tr><td>Banana</td><td>$2</td></tr>
+                <tr><td>Cherry</td><td>$3</td></tr>
+            </table>
+        `);
+
+        const prices = page.getByRole('cell').nth(1).within(page.getByRole('row'));
+        await expect(prices).toHaveText(['$1', '$2', '$3']);
+    } finally {
+        await browser.close();
+    }
+});
