@@ -1460,3 +1460,713 @@ await newEmail.click();
 
 **Returns:**
 - `Locator`
+
+**page**
+
+A page this locator belongs to.
+
+**Usage**
+
+```typescript
+locator.page();
+```
+
+**Returns**
+- `Page`
+
+**press**
+
+Focuses the matching element and presses a combination of the keys.
+
+**Usage**
+
+```typescript
+await page.getByRole('textbox').press('Backspace');
+```
+**Arguments**
+
+- `key` (`string`)
+  - Name of the key to press or a character to generate, such as `ArrowLeft` or `a`.
+  - Key combinations can use `+`, for example `Control+A`.
+- `options` (`Object`, optional)
+  - `delay` (`number`, optional)
+    - Time to wait between `keydown` and `keyup` in milliseconds. Defaults to `0`.
+  - `noWaitAfter` (`boolean`, optional; deprecated)
+    - This option will default to `true` in the future.
+    - Opts out of waiting for navigation actions to complete and for the page to start loading. Use only for exceptional cases such as navigating to inaccessible pages. Defaults to `false`.
+  - `signal` (`AbortSignal`, optional; added in v1.62)
+    - Cancels the operation when aborted and throws an error.
+    - Providing a signal does not disable the default timeout. Change the timeout with `browserContext.setDefaultTimeout()` or `page.setDefaultTimeout()`, or pass `timeout: 0` to disable it.
+  - `timeout` (`number`, optional)
+    - Maximum time in milliseconds. Defaults to `0` (no timeout).
+    - Change the default with the `actionTimeout` config option, `browserContext.setDefaultTimeout()`, or `page.setDefaultTimeout()`.
+
+**Returns**
+
+- `Promise<void>`
+
+**Details**
+
+- Focuses the element, then uses `keyboard.down()` and `keyboard.up()`.
+- `key` accepts the intended `KeyboardEvent.key` value or a single character to generate text.
+- Common key names include:
+  - `F1` to `F12`
+  - `Digit0` to `Digit9`
+  - `KeyA` to `KeyZ`
+  - `Backquote`, `Minus`, `Equal`, `Backslash`, `Backspace`, `Tab`, and `Delete`
+  - `Escape`, `ArrowDown`, `End`, `Enter`, `Home`, `Insert`, `PageDown`, `PageUp`, `ArrowRight`, and `ArrowUp`
+- The following modifiers are supported:
+  - `Shift`
+  - `Control`
+  - `Alt`
+  - `Meta`
+  - `ShiftLeft`
+  - `ControlOrMeta`
+- `ControlOrMeta` resolves to `Control` on Windows and Linux, and to `Meta` on macOS.
+- Holding `Shift` types the uppercase text corresponding to the key.
+- A single-character key is case-sensitive. For example, `a` and `A` generate different text.
+- Key combinations are supported, such as `Control+o`, `Control++`, and `Control+Shift+T`.
+- When a modifier is specified, it is held while the subsequent key is pressed.
+
+In Playwright, fill() is used to enter text into an input field, whereas press() is used to simulate pressing a keyboard key.
+
+### Difference between `fill()` and `press()`
+
+| Feature | `fill()` | `press()` |
+| --- | --- | --- |
+| Purpose | Enter text | Press a keyboard key |
+| Clears existing text | Yes | No, unless using a shortcut |
+| Simulates individual key presses | No | Yes, for the specified key |
+| Common usage | Username, password, search input | Enter, Tab, Escape, Backspace |
+| Example | `fill("Hello")` | `press("Enter")` |
+
+**pressSequentially**
+
+> [!NOTE]
+> In most cases, use `locator.fill()` instead. Use `locator.pressSequentially()` only when the page has special keyboard handling that requires pressing keys one by one.
+
+Focuses the element, and then sends a keydown, keypress/input, and keyup event for each character in the text.
+
+To press a special key, like Control or ArrowDown, use locator.press().
+
+**Usage**
+
+```typescript
+await locator.pressSequentially('Hello'); // Types instantly
+await locator.pressSequentially('World', { delay: 100 }); // Types slower, like a user
+```
+An example of typing into a text field and then submitting the form:
+
+```typescript
+const locator = page.getByLabel('Password');
+await locator.pressSequentially('my password');
+await locator.press('Enter');
+```
+
+**Arguments**
+
+- `text` (`string`)
+  - String of characters to sequentially press into a focused element.
+- `options` (`Object`, optional)
+  - `delay` (`number`, optional)
+    - Time to wait between key presses in milliseconds. Defaults to `0`.
+  - `noWaitAfter` (`boolean`, optional; deprecated)
+    - This option has no effect.
+  - `signal` (`AbortSignal`, optional; added in v1.62)
+    - Cancels the operation when aborted and throws an error.
+    - Providing a signal does not disable the default timeout. Change the timeout with `browserContext.setDefaultTimeout()` or `page.setDefaultTimeout()`, or pass `timeout: 0` to disable it.
+  - `timeout` (`number`, optional)
+    - Maximum time in milliseconds. Defaults to `0` (no timeout).
+    - Change the default with the `actionTimeout` config option, `browserContext.setDefaultTimeout()`, or `page.setDefaultTimeout()`.
+
+**Returns**
+
+- `Promise<void>`
+
+**screenshot**
+
+Take a screenshot of the element matching the locator.
+
+**Usage**
+
+```typescript
+await page.getByRole('link').screenshot();
+```
+
+Disable animations and save screenshot to a file:
+
+```typescript
+await page.getByRole('link').screenshot({ animations: 'disabled', path: 'link.png' });
+```
+
+**Arguments**
+
+- `options` (`Object`, optional)
+  - `animations` (`"disabled" | "allow"`, optional)
+    - When set to `"disabled"`, stops CSS animations, CSS transitions, and Web Animations.
+    - Finite animations are fast-forwarded to completion, firing the `transitionend` event.
+    - Infinite animations are canceled to their initial state, then resume after the screenshot.
+    - Defaults to `"allow"`, which leaves animations untouched.
+  - `caret` (`"hide" | "initial"`, optional)
+    - `"hide"` hides the text caret; `"initial"` leaves its behavior unchanged.
+    - Defaults to `"hide"`.
+  - `mask` (`Array<Locator>`, optional)
+    - Specifies locators to mask in the screenshot with a colored overlay covering each element's bounding box.
+    - Invisible matching elements are also masked.
+  - `maskColor` (`string`, optional; added in v1.35)
+    - Sets the overlay color in CSS color format. Defaults to pink (`#FF00FF`).
+  - `omitBackground` (`boolean`, optional)
+    - Hides the default white background to allow transparency. Does not apply to JPEG images. Defaults to `false`.
+  - `path` (`string`, optional)
+    - File path for saving the image. The file extension determines the screenshot type.
+    - Relative paths are resolved from the current working directory.
+    - If omitted, the screenshot is not saved to disk.
+  - `quality` (`number`, optional)
+    - Image quality from `0` to `100`. Does not apply to PNG.
+    - JPEG defaults to `80`; WebP defaults to `100` (lossless). Lower WebP values use lossy compression.
+  - `scale` (`"css" | "device"`, optional)
+    - `"css"` uses one pixel per CSS pixel, producing smaller screenshots on high-DPI devices.
+    - `"device"` uses one pixel per device pixel and may produce larger screenshots.
+    - Defaults to `"device"`.
+  - `signal` (`AbortSignal`, optional; added in v1.62)
+    - Cancels the operation when aborted and throws an error.
+    - Providing a signal does not disable the default timeout. Change the timeout with `browserContext.setDefaultTimeout()` or `page.setDefaultTimeout()`, or pass `timeout: 0` to disable it.
+  - `style` (`string`, optional; added in v1.41)
+    - Stylesheet text applied while taking the screenshot. Can hide dynamic elements or adjust styles to make screenshots repeatable.
+    - Pierces the Shadow DOM and applies to inner frames.
+  - `timeout` (`number`, optional)
+    - Maximum time in milliseconds. Defaults to `0` (no timeout). Change the default with the `actionTimeout` config option, `browserContext.setDefaultTimeout()`, or `page.setDefaultTimeout()`.
+  - `type` (`"png" | "jpeg" | "webp"`, optional)
+    - Screenshot image type. Defaults to `"png"`.
+
+**Returns**
+
+- `Promise<Buffer>`
+
+**Details**
+
+- Captures a screenshot clipped to the size and position of the matched element.
+- Content covered by other elements will not be visible in the screenshot.
+- For scrollable containers, only the currently scrolled content is captured.
+- Waits for actionability checks, then scrolls the element into view before capturing.
+- Throws an error if the element is detached from the DOM.
+- Returns a buffer containing the captured screenshot.
+
+**scrollIntoViewIfNeeded**
+
+This method waits for actionability checks, then tries to scroll element into view, unless it is completely visible as defined by IntersectionObserver's ratio
+
+See scrolling for alternative ways to scroll.
+
+**Usage**
+
+```typescript
+await locator.scrollIntoViewIfNeeded();
+await locator.scrollIntoViewIfNeeded(options);
+```
+
+**Arguments**
+
+- `options` (`Object`, optional)
+  - `signal` (`AbortSignal`, optional; added in v1.62)
+    - Cancels the operation when aborted and throws an error.
+    - Providing a signal does not disable the default timeout. Change the timeout with `browserContext.setDefaultTimeout()` or `page.setDefaultTimeout()`, or pass `timeout: 0` to disable it.
+  - `timeout` (`number`, optional)
+    - Maximum time in milliseconds. Defaults to `0` (no timeout).
+    - Change the default with the `actionTimeout` config option, `browserContext.setDefaultTimeout()`, or `page.setDefaultTimeout()`.
+
+**Returns**
+
+- `Promise<void>`
+
+**selectOption**
+
+Selects option or options in <select>.
+
+**Usage**
+
+```typescript
+<select multiple>
+  <option value="red">Red</option>
+  <option value="green">Green</option>
+  <option value="blue">Blue</option>
+</select>
+```
+
+```typescript
+// single selection matching the value or label
+await element.selectOption('blue');
+
+// single selection matching the label
+await element.selectOption({ label: 'Blue' });
+
+// multiple selection for red, green and blue options
+await element.selectOption(['red', 'green', 'blue']);
+```
+
+**Arguments**
+
+- `values` (`null | string | ElementHandle | Array<string> | Object | Array<ElementHandle> | Array<Object>`)
+  - A value or array of values used to select the matching option(s).
+  - If the `<select>` has the `multiple` attribute, all matching options are selected; otherwise, only the first matching option is selected.
+  - String values match either option values or labels.
+  - An option descriptor matches when all of its specified properties match.
+  - For an option descriptor object, use one of these properties:
+    - `value` (`string`, optional): matches the option's `value`.
+    - `label` (`string`, optional): matches the option's label.
+    - `index` (`number`, optional): matches the option at the specified zero-based index.
+- `options` (`Object`, optional)
+  - `force` (`boolean`, optional)
+    - Whether to bypass the actionability checks. Defaults to `false`.
+  - `noWaitAfter` (`boolean`, optional; deprecated)
+    - This option has no effect.
+  - `signal` (`AbortSignal`, optional; added in v1.62)
+    - Cancels the operation when aborted and throws an error.
+    - Providing a signal does not disable the default timeout. Change the timeout with `browserContext.setDefaultTimeout()` or `page.setDefaultTimeout()`, or pass `timeout: 0` to disable it.
+  - `timeout` (`number`, optional)
+    - Maximum time in milliseconds. Defaults to `0` (no timeout).
+    - Change the default with the `actionTimeout` config option, `browserContext.setDefaultTimeout()`, or `page.setDefaultTimeout()`.
+
+**Returns**
+
+- `Promise<Array<string>>`
+
+**Details**
+
+- Waits for actionability checks.
+- Waits until all specified options are present in the `<select>` element, then selects them.
+- Throws an error if the target is not a `<select>` element.
+- If the locator is inside a `<label>` with an associated control, uses that control instead.
+- Returns the array of option values successfully selected.
+- Triggers `change` and `input` events after all specified options are selected.
+
+To use selectOption({ label: '...' }) in Playwright, the DOM should contain a <select> element with <option> elements.
+The label refers to the visible text of an <option> element, not the HTML <label> tag.
+
+In Playwright, selectOption({ value: '...' }) selects an option by matching the value attribute of the HTML <option> element.
+
+**selectText**
+
+This method waits for actionability checks, then focuses the element and selects all its text content.
+
+If the element is inside the <label> element that has an associated control, focuses and selects text in the control instead.
+
+**Usage**
+
+```typescript
+await locator.selectText();
+await locator.selectText(options);
+```
+
+**Arguments**
+
+- `options` (`Object`, optional)
+  - `force` (`boolean`, optional)
+    - Whether to bypass the actionability checks. Defaults to `false`.
+  - `signal` (`AbortSignal`, optional; added in v1.62)
+    - Cancels the operation when aborted and throws an error.
+    - Providing a signal does not disable the default timeout. Change the timeout with `browserContext.setDefaultTimeout()` or `page.setDefaultTimeout()`, or pass `timeout: 0` to disable it.
+  - `timeout` (`number`, optional)
+    - Maximum time in milliseconds. Defaults to `0` (no timeout).
+    - Change the default with the `actionTimeout` config option, `browserContext.setDefaultTimeout()`, or `page.setDefaultTimeout()`.
+
+**Returns**
+- `Promise<void>`
+
+**setChecked**
+
+Set the state of a checkbox or a radio element.
+
+**Usage**
+
+```typescript
+await page.getByRole('checkbox').setChecked(true);
+```
+
+**Arguments**
+
+- `checked` (`boolean`)
+  - Whether to check or uncheck the checkbox.
+- `options` (`Object`, optional)
+  - `force` (`boolean`, optional)
+    - Whether to bypass the actionability checks. Defaults to `false`.
+  - `noWaitAfter` (`boolean`, optional; deprecated)
+    - This option has no effect.
+  - `position` (`Object`, optional)
+    - `x` (`number`): horizontal coordinate relative to the element's padding-box top-left corner.
+    - `y` (`number`): vertical coordinate relative to the element's padding-box top-left corner.
+    - If omitted, Playwright uses a visible point of the element.
+  - `scroll` (`"auto" | "none"`, optional; added in v1.62)
+    - Controls whether Playwright scrolls the element into view. Defaults to `"auto"`, which scrolls when needed, including within nested scrollable containers.
+    - `"none"` prevents scrolling and causes the action to fail if the element is not already in the viewport. Use this to check whether the element is reachable without scrolling.
+  - `signal` (`AbortSignal`, optional; added in v1.62)
+    - Cancels the operation when aborted and throws an error.
+    - Providing a signal does not disable the default timeout. Change the timeout with `browserContext.setDefaultTimeout()` or `page.setDefaultTimeout()`, or pass `timeout: 0` to disable it.
+  - `timeout` (`number`, optional)
+    - Maximum time in milliseconds. Defaults to `0` (no timeout).
+    - Change the default with the `actionTimeout` config option, `browserContext.setDefaultTimeout()`, or `page.setDefaultTimeout()`.
+  - `trial` (`boolean`, optional)
+    - Performs only actionability checks and skips the action. Defaults to `false`. Useful for waiting until the element is ready.
+
+**Returns**
+
+- `Promise<void>`
+
+**Details**
+
+This method checks or unchecks an element by performing the following steps:
+
+- Verifies that the matched element is a checkbox or radio input; otherwise, throws an error.
+- Returns immediately if the element already has the requested checked state.
+- Waits for actionability checks unless `force` is set. Retries the action if the element detaches during these checks.
+- Scrolls the element into view if needed.
+- Uses `page.mouse` to click the center of the element.
+- Verifies that the element is now checked or unchecked as requested; otherwise, throws an error.
+- Throws a `TimeoutError` if the steps do not complete within the specified timeout. Passing `timeout: 0` disables the timeout.
+
+**setInputFiles**
+
+Upload file or multiple files into <input type=file>. For inputs with a [webkitdirectory] attribute, only a single directory path is supported.
+
+**Usage**
+
+```typescript
+// Select one file
+await page.getByLabel('Upload file').setInputFiles(path.join(__dirname, 'myfile.pdf'));
+
+// Select multiple files
+await page.getByLabel('Upload files').setInputFiles([
+  path.join(__dirname, 'file1.txt'),
+  path.join(__dirname, 'file2.txt'),
+]);
+
+// Select a directory
+await page.getByLabel('Upload directory').setInputFiles(path.join(__dirname, 'mydir'));
+
+// Remove all the selected files
+await page.getByLabel('Upload file').setInputFiles([]);
+
+// Upload buffer from memory
+await page.getByLabel('Upload file').setInputFiles({
+  name: 'file.txt',
+  mimeType: 'text/plain',
+  buffer: Buffer.from('this is test')
+});
+```
+
+**Arguments**
+
+- `files` (`string | Array<string> | Object | Array<Object>`)
+  - A file path, an array of file paths, a file payload, or an array of file payloads.
+  - File payload properties:
+    - `name` (`string`): file name.
+    - `mimeType` (`string`): file type.
+    - `buffer` (`Buffer`): file content.
+- `options` (`Object`, optional)
+  - `noWaitAfter` (`boolean`, optional; deprecated)
+    - This option has no effect.
+  - `signal` (`AbortSignal`, optional; added in v1.62)
+    - Cancels the operation when aborted and throws an error.
+    - Providing a signal does not disable the default timeout. Change the timeout with `browserContext.setDefaultTimeout()` or `page.setDefaultTimeout()`, or pass `timeout: 0` to disable it.
+  - `timeout` (`number`, optional)
+    - Maximum time in milliseconds. Defaults to `0` (no timeout).
+    - Change the default with the `actionTimeout` config option, `browserContext.setDefaultTimeout()`, or `page.setDefaultTimeout()`.
+
+**Returns**
+
+- `Promise<void>`
+
+**Details**
+
+- Sets the file input's value to the specified file paths or files.
+- Resolves relative file paths from the current working directory.
+- Clears the selected files when given an empty array.
+- Expects the locator to target an input element. If it targets a `<label>` with an associated control, sets files on that control instead.
+
+**tap**
+
+Perform a tap gesture on the element matching the locator. For examples of emulating other gestures by manually dispatching touch events, see the emulating legacy touch events page.
+
+**Usage**
+```typescript
+await locator.tap();
+await locator.tap(options);
+```
+
+**Arguments**
+
+- `options` (`Object`, optional)
+  - `force` (`boolean`, optional)
+    - Whether to bypass the actionability checks. Defaults to `false`.
+  - `modifiers` (`Array<"Alt" | "Control" | "ControlOrMeta" | "Meta" | "Shift">`, optional)
+    - Modifier keys to press. Only the specified modifiers are pressed during the operation, then the current modifiers are restored.
+    - If omitted, uses the modifiers currently pressed.
+    - `ControlOrMeta` resolves to `Control` on Windows and Linux, and to `Meta` on macOS.
+  - `noWaitAfter` (`boolean`, optional; deprecated)
+    - This option has no effect.
+  - `position` (`Object`, optional)
+    - `x` (`number`): horizontal coordinate relative to the element's padding-box top-left corner.
+    - `y` (`number`): vertical coordinate relative to the element's padding-box top-left corner.
+    - If omitted, Playwright uses a visible point of the element.
+  - `scroll` (`"auto" | "none"`, optional; added in v1.62)
+    - Controls whether Playwright scrolls the element into view. Defaults to `"auto"`, which scrolls when needed, including within nested scrollable containers.
+    - `"none"` prevents scrolling and causes the action to fail if the element is not already in the viewport. Use this to check whether the element is reachable without scrolling.
+  - `signal` (`AbortSignal`, optional; added in v1.62)
+    - Cancels the operation when aborted and throws an error.
+    - Providing a signal does not disable the default timeout. Change the timeout with `browserContext.setDefaultTimeout()` or `page.setDefaultTimeout()`, or pass `timeout: 0` to disable it.
+  - `timeout` (`number`, optional)
+    - Maximum time in milliseconds. Defaults to `0` (no timeout).
+    - Change the default with the `actionTimeout` config option, `browserContext.setDefaultTimeout()`, or `page.setDefaultTimeout()`.
+  - `trial` (`boolean`, optional)
+    - Performs only actionability checks and skips the tap. Defaults to `false`.
+    - Useful for waiting until the element is ready. Modifiers are still pressed during a trial, which allows testing elements visible only when those keys are pressed.
+
+**Returns**
+
+- `Promise<void>`
+
+**Details**
+
+This method taps the element by performing the following steps:
+
+- Wait for actionability checks on the element, unless the `force` option is set.
+- Scroll the element into view if needed.
+- Use `page.touchscreen` to tap the center of the element or the specified position.
+- Throw if the element is detached from the DOM at any moment during the action.
+- Throw a `TimeoutError` if all steps do not finish within the specified timeout. Passing `timeout: 0` disables the timeout.
+
+> [!NOTE]
+> `element.tap()` requires the `hasTouch` option of the browser context to be set to `true`.
+
+**textContent**
+
+Returns the node.textContent.
+
+> [!NOTE]
+> **Asserting text**
+>
+> If you need to assert text on the page, prefer `expect(locator).toHaveText()` to avoid flakiness. See the assertions guide for more details.
+
+**Usage**
+
+```typescript
+await locator.textContent();
+await locator.textContent(options);
+```
+
+**Arguments**
+
+- `options` (`Object`, optional)
+  - `signal` (`AbortSignal`, optional; added in v1.62)
+    - Cancels the operation when aborted and throws an error.
+    - Providing a signal does not disable the default timeout.
+    - Change the timeout using `browserContext.setDefaultTimeout()` or `page.setDefaultTimeout()`.
+    - Pass `timeout: 0` to disable the timeout entirely.
+  - `timeout` (`number`, optional)
+    - Maximum time in milliseconds. Defaults to `0` (no timeout).
+    - Change the default using the `actionTimeout` config option, `browserContext.setDefaultTimeout()`, or `page.setDefaultTimeout()`.
+
+**Returns**
+- `Promise<null | string>`
+
+**toString**
+
+Returns a human-readable representation of the locator, using the locator.description() if one exists; otherwise, it generates a string based on the locator's selector.
+
+**Usage**
+
+```typescript
+locator.toString();
+```
+
+**Returns**
+- `string`
+
+**uncheck**
+
+Ensure that checkbox or radio element is unchecked.
+
+**Usage**
+
+```typescript
+await page.getByRole('checkbox').uncheck();
+```
+
+**Arguments**
+
+- `options` (`Object`, optional)
+  - `force` (`boolean`, optional)
+    - Whether to bypass the actionability checks. Defaults to `false`.
+  - `noWaitAfter` (`boolean`, optional)
+    - **Deprecated**
+    - This option has no effect.
+  - `position` (`Object`, optional)
+    - `x` (`number`)
+    - `y` (`number`)
+    - A point relative to the top-left corner of the element's padding box.
+    - If not specified, Playwright uses a visible point of the element.
+  - `scroll` (`"auto" | "none"`, optional; added in v1.62)
+    - Controls whether Playwright scrolls the element into view before performing the action.
+    - Defaults to `"auto"`, which scrolls the element into view when necessary, including nested scrollable containers.
+    - With `"none"`, Playwright does not scroll the element and the action fails if the element is outside the viewport.
+    - Useful for checking whether an element is reachable without additional scrolling.
+  - `signal` (`AbortSignal`, optional; added in v1.62)
+    - Cancels the operation when aborted and throws an error.
+    - Providing a signal does not disable the default timeout.
+    - Change the timeout using `browserContext.setDefaultTimeout()` or `page.setDefaultTimeout()`.
+    - Pass `timeout: 0` to disable the timeout entirely.
+  - `timeout` (`number`, optional)
+    - Maximum time in milliseconds. Defaults to `0` (no timeout).
+    - Change the default using the `actionTimeout` config option, `browserContext.setDefaultTimeout()`, or `page.setDefaultTimeout()`.
+  - `trial` (`boolean`, optional)
+    - When `true`, performs only the actionability checks and skips the action.
+    - Defaults to `false`.
+    - Useful for waiting until the element is ready without performing the action.
+
+**Returns**
+- `Promise<void>`
+
+**Details**
+
+This method unchecks the element by performing the following steps:
+
+- Ensure the element is a checkbox or radio input.
+  - If it is not, the method throws an error.
+  - If it is already unchecked, the method returns immediately.
+- Wait for the element's actionability checks, unless the `force` option is set.
+- Scroll the element into view if needed.
+- Use `page.mouse` to click the center of the element.
+- Verify that the element is now unchecked.
+  - If it is still checked, the method throws an error.
+- Throw if the element is detached from the DOM at any moment during the action.
+- Throw a `TimeoutError` if all steps do not finish within the specified timeout.
+  - Passing `timeout: 0` disables the timeout.
+
+**visible**
+
+Returns a locator that matches only visible elements, ignoring the invisible ones. This is the recommended way to distinguish elements by visibility, as opposed to the :visible CSS pseudo-class.
+
+Note that visibility is checked every time the locator is used, and not at the moment of the locator.visible() call.
+
+**Usage**
+
+Consider a page with two buttons, the first invisible and the second visible.
+
+```typescript
+<button style='display: none'>Invisible</button>
+<button>Visible</button>
+```
+
+This will only find the second button, because it is visible, and then click it.
+
+```typescript
+await page.locator('button').visible().click();
+```
+
+To match invisible elements instead, use locator.filter() with the visible option set to false.
+
+**Returns**
+- `Promise<Locator>`
+
+**waitFor**
+
+Returns when element specified by locator satisfies the state option.
+
+If target element already satisfies the condition, the method returns immediately. Otherwise, waits for up to timeout milliseconds until the condition is met.
+
+**Usage**
+
+```typescript
+const orderSent = page.locator('#order-sent');
+await orderSent.waitFor();
+```
+
+**Arguments**
+
+- `options` (`Object`, optional)
+  - `signal` (`AbortSignal`, optional; added in v1.62)
+    - Cancels the operation when aborted and throws an error.
+    - Providing a signal does not disable the default timeout.
+    - Change the timeout using `browserContext.setDefaultTimeout()` or `page.setDefaultTimeout()`.
+    - Pass `timeout: 0` to disable the timeout entirely.
+  - `state` (`"attached" | "detached" | "visible" | "hidden"`, optional)
+    - Defaults to `"visible"`.
+    - `"attached"`: waits for the element to be present in the DOM.
+    - `"detached"`: waits for the element to be absent from the DOM.
+    - `"visible"`: waits for the element to have a non-empty bounding box and no `visibility:hidden`.
+      - Elements without content or with `display:none` have an empty bounding box and are not considered visible.
+    - `"hidden"`: waits for the element to be detached or have an empty bounding box or `visibility:hidden`.
+      - This is the opposite of `"visible"`.
+  - `timeout` (`number`, optional)
+    - Maximum time in milliseconds. Defaults to `0` (no timeout).
+    - Change the default using the `actionTimeout` config option, `browserContext.setDefaultTimeout()`, or `page.setDefaultTimeout()`.
+
+**Returns**
+- `Promise<void>`
+
+**waitForFunction**
+
+Returns when pageFunction returns a truthy value, called with the matching element as a first argument, and arg as a second argument.
+
+This is a generic way to wait for an element to reach a custom condition without asserting it. The locator is re-resolved on each retry, so it tolerates the element being re-rendered while waiting.
+
+If pageFunction returns a Promise, this method will wait for the promise to resolve before checking its value.
+
+If pageFunction throws or rejects, this method throws.
+
+**usage**
+Wait for an attribute to appear:
+
+```typescript
+const toggle = page.getByRole('button', { name: 'Menu' });
+await toggle.click();
+await toggle.waitForFunction(element => element.hasAttribute('aria-expanded'));
+```
+
+Passing argument to pageFunction:
+
+```typescript
+await page.getByTestId('status').waitForFunction((element, value) => {
+  return element.textContent === value;
+}, 'Ready');
+```
+
+**Arguments**
+
+- `pageFunction` (`function | string`)
+  - Function to evaluate in the page context.
+- `arg` (`EvaluationArgument`, optional)
+  - Optional argument to pass to `pageFunction`.
+- `options` (`Object`, optional)
+  - `signal` (`AbortSignal`, optional)
+    - Cancels the operation when aborted and throws an error.
+    - Providing a signal does not disable the default timeout.
+    - Change the timeout using `browserContext.setDefaultTimeout()` or `page.setDefaultTimeout()`.
+    - Pass `timeout: 0` to disable the timeout entirely.
+  - `timeout` (`number`, optional)
+    - Maximum time to wait in milliseconds. Defaults to `0` (no timeout).
+    - Change the default using the `actionTimeout` config option, `browserContext.setDefaultTimeout()`, or `page.setDefaultTimeout()`.
+
+**Returns**
+- `Promise<void>`
+
+**within**
+
+Returns a locator that matches this locator's elements inside each element matched by locator.
+
+Note that relative locators, such as locator.nth() or locator.first(), are resolved separately inside each matched parent. In the example below, page.getByRole('cell').nth(2) picks the third cell of every row, not the third cell in the whole table.
+
+**usage**
+
+```typescript
+const thirdColumn = page.getByRole('cell').nth(2).within(page.getByRole('row'));
+await expect(thirdColumn).toHaveText(['Apple', 'Banana', 'Cherry']);
+```
+
+**Arguments**
+
+- `locator` (`Locator`)
+  - Locator matching the parent elements to search within.
+
+**Returns**
+- `Locator`

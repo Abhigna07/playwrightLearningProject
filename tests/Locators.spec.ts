@@ -326,7 +326,7 @@ test('locator example evaluate', async () => {
 
     try {
         const page = await browser.newPage();
-        await page.goto('https://the-internet.herokuapp.com/', {
+        await page.goto('https://the-internet.herokuapp.com/checkboxes', {
             waitUntil: 'domcontentloaded',
         });
 
@@ -467,7 +467,7 @@ test('locator example highlight,hideHighlight and isVisible', async () => {
     }
 });
 
-test('locator example hover', async () => {
+test('locator example hover, visible', async () => {
  const browser = await chromium.launch();
 
     try {
@@ -721,16 +721,327 @@ test('locator example or', async () => {
     }
 });
 
+test('locator example page', async () => {
+ const browser = await chromium.launch();
+    try {
+        const context = await browser.newContext();
+        const page = await context.newPage();
+        await page.goto('https://the-internet.herokuapp.com/chat', { waitUntil: 'commit' });
+        const joinButton = await page.locator('#join');
+        const locatorPage = await joinButton.page();
+        expect(locatorPage).toBe(page);
 
+       
+    } finally{
+        browser.close();
+    }
+        
+});
 
+test('locator example press', async () => {
+    const browser = await chromium.launch();
+    const nameValue = 'Abhigna';
+    const messageValue = 'Hello from Playwright';
+    const roomName = `locator-press-${Date.now()}`;
 
+    try {
+        const context = await browser.newContext();
+        const page = await context.newPage();
+        await page.goto(`https://the-internet.herokuapp.com/chat?room=${roomName}`);
+        await expect(page.getByRole('status')).toHaveText('Connected');
 
+        const nameField = page.getByRole('textbox', { name: 'Name' });
+        await nameField.fill(nameValue);
+        await nameField.press('Enter');
 
+        const messageField = page.getByRole('textbox', { name: 'Message' });
+        await expect(messageField).toBeEnabled();
+        await messageField.fill(messageValue);
+        await messageField.press('Enter');
 
+        await expect(page.getByRole('log')).toContainText(`${nameValue}: ${messageValue}`);
 
+    } finally {
+        await browser.close();
+    }
+});
 
+test('locator example pressSequentially', async () => {
+ const browser = await chromium.launch();
+ const nameValue = 'abhigna';
 
+    try {
+        const context = await browser.newContext();
+        const page = await context.newPage();
+        await page.goto('https://the-internet.herokuapp.com/chat', { waitUntil: 'commit' });
+        const textBoxField = await page.getByRole('textbox').first();
+        await textBoxField.pressSequentially(nameValue,{delay:100})
+        expect(await textBoxField.inputValue()).toBe(nameValue)
 
+    } finally{
+        browser.close();
+    }
+        
+});
 
+test('locator example screenshot', async ({},testInfo) => {
+ const screenshotPath = testInfo.outputPath('chatField.jpeg');
+ const browser = await chromium.launch();
+ const nameValue = 'abhigna';
 
+    try {
+        const context = await browser.newContext()
+        const page = await context.newPage();
+        await page.goto('https://the-internet.herokuapp.com/chat', { waitUntil: 'commit' });
+        const textBoxField = await page.getByRole('textbox').first();
+        await textBoxField.pressSequentially(nameValue,{delay:100})
+        expect(await textBoxField.inputValue()).toBe(nameValue)
+        await page.screenshot({path:screenshotPath,type:'jpeg'})
 
+    } finally{
+        browser.close();
+    }
+        
+});
+
+test('locator example scrollIntoViewIfNeeded', async () => {
+ const browser = await chromium.launch();
+    try {
+        const context = await browser.newContext()
+        const page = await context.newPage();
+        await page.goto('https://the-internet.herokuapp.com/', { waitUntil: 'domcontentloaded' });
+        const webSocketLink = await page.getByText('WebSocket');
+        await webSocketLink.scrollIntoViewIfNeeded();
+
+    } finally{
+        browser.close();
+    }
+        
+});
+
+test('locator example selectOption', async () => {
+    const browser = await chromium.launch();
+    try {
+        const context = await browser.newContext();
+        const page = await context.newPage();
+        await page.setContent(`
+            <select id="multiple-dropdown" multiple>
+                <option value="1">Option 1</option>
+                <option value="2">Option 2</option>
+                <option value="3">Option 3</option>
+                <option value="4">Option 4</option>
+            </select>
+        `);
+        const selectBox = page.locator('#multiple-dropdown');
+
+        await selectBox.selectOption('1');
+        await selectBox.selectOption({ label: 'Option 3' });
+        const selectedValues = await selectBox.selectOption({ index: 2 });
+        expect(selectedValues).toEqual(['3']);
+    } finally {
+        await browser.close();
+    }
+});
+
+test('locator example selectText', async () => {
+ const browser = await chromium.launch();
+ const nameValue = 'abhigna';
+
+    try {
+        const context = await browser.newContext();
+        const page = await context.newPage();
+        await page.goto('https://the-internet.herokuapp.com/chat', { waitUntil: 'commit' });
+        const textBoxField = await page.getByRole('textbox').first();
+        await textBoxField.fill(nameValue);
+        await textBoxField.selectText();
+        await textBoxField.press('Backspace');
+        expect(await textBoxField.inputValue()).toBe("");
+
+    } finally{
+        browser.close();
+    }
+        
+});
+
+test('locator example setChecked', async () => {
+    const browser = await chromium.launch();
+
+    try {
+        const context = await browser.newContext();
+        const page = await context.newPage();
+        await page.goto('https://the-internet.herokuapp.com/checkboxes', { waitUntil: 'domcontentloaded' });
+        const checkboxes = page.getByRole('checkbox');
+        await expect(checkboxes).toHaveCount(2);
+
+        const firstCheckbox = checkboxes.nth(0);
+        const secondCheckbox = checkboxes.nth(1);
+        await firstCheckbox.setChecked(true);
+        await secondCheckbox.setChecked(true);
+
+        await expect(firstCheckbox).toBeChecked();
+        await expect(secondCheckbox).toBeChecked();
+    } finally {
+        await browser.close();
+    }
+});
+
+test('locator example setInputFiles', async () => {
+    const browser = await chromium.launch();
+
+    try {
+        const context = await browser.newContext();
+        const page = await context.newPage();
+        await page.goto('https://the-internet.herokuapp.com/upload', { waitUntil: 'domcontentloaded' });
+        const fileUpload = await page.locator('#file-upload');
+        await fileUpload.setInputFiles(path.join(__dirname, '..', 'text.txt'));
+        //await fileUpload.setInputFiles([path.join(__dirname, '..', 'text.txt'),path.join(__dirname, '..', 'tsconfig.json')]);
+    } finally {
+        await browser.close();
+    }
+});
+
+test('locator example tap', async () => {
+    const browser = await chromium.launch();
+
+    try {
+        const context = await browser.newContext({
+            hasTouch: true,
+        });
+        const page = await context.newPage();
+        await page.goto('https://the-internet.herokuapp.com/checkboxes', {
+            waitUntil: 'domcontentloaded',
+        });
+
+        const firstCheckbox = page.locator('input[type="checkbox"]').first();
+        await firstCheckbox.tap();
+
+        await expect(firstCheckbox).toBeChecked();
+    } finally {
+        await browser.close();
+    }
+});
+
+test('locator example textContent', async () => {
+    const browser = await chromium.launch();
+
+    try {
+        const context = await browser.newContext();
+        const page = await context.newPage();
+        await page.setContent(`
+            <h1>
+                Welcome <span>to Playwright</span>
+                <span style="display: none">Hidden text</span>
+            </h1>
+        `);
+
+        const textContentValue = await page.locator('h1').textContent();
+
+        console.log(textContentValue);
+        expect(textContentValue?.replace(/\s+/g, ' ').trim()).toBe(
+            'Welcome to Playwright Hidden text',
+        );
+        expect(textContentValue).toContain('Hidden text');
+    } finally {
+        await browser.close();
+    }
+});
+
+test('locator example toString', async () => {
+    const browser = await chromium.launch();
+
+    try {
+        const context = await browser.newContext();
+        const page = await context.newPage();
+        await page.goto('https://the-internet.herokuapp.com/', {
+            waitUntil: 'domcontentloaded',
+        });
+
+        const firstCheckbox = page
+            .locator('input[type="checkbox"]')
+            .first()
+            .describe('First checkbox');
+
+        const description = firstCheckbox.toString();
+
+        console.log(description);
+        expect(description).toContain('First checkbox');
+    } finally {
+        await browser.close();
+    }
+});
+
+test('locator example uncheck', async () => {
+    const browser = await chromium.launch();
+
+    try {
+        const context = await browser.newContext();
+        const page = await context.newPage();
+        await page.goto('https://the-internet.herokuapp.com/checkboxes', { waitUntil: 'domcontentloaded' });
+        const checkboxes = page.getByRole('checkbox');
+        await expect(checkboxes).toHaveCount(2);
+
+        const firstCheckbox = checkboxes.nth(0);
+        const secondCheckbox = checkboxes.nth(1);
+        await firstCheckbox.uncheck();
+        await secondCheckbox.check();
+
+        await expect(firstCheckbox).not.toBeChecked();
+        await expect(secondCheckbox).toBeChecked();
+    } finally {
+        await browser.close();
+    }
+});
+
+test('locator example waitFor', async () => {
+    const browser = await chromium.launch();
+
+    try {
+        const context = await browser.newContext();
+        const page = await context.newPage();
+        await page.goto('https://the-internet.herokuapp.com/checkboxes', { waitUntil: 'domcontentloaded' });
+
+        const firstCheckbox = page.locator('input[type="checkbox"]').first();
+
+        await firstCheckbox.waitFor({
+            state: 'visible',
+            timeout: 5000,
+        });
+
+        await expect(firstCheckbox).toBeVisible();
+        await firstCheckbox.check();
+        await expect(firstCheckbox).toBeChecked();
+    } finally {
+        await browser.close();
+    }
+});
+
+test('locator example waitForFunction', async () => {
+    const browser = await chromium.launch();
+
+    try {
+        const context = await browser.newContext();
+        const page = await context.newPage();
+        await page.setContent(`
+            <button id="start">Start</button>
+            <div id="status" data-testid="status">Waiting</div>
+            <script>
+                document.querySelector('#start').addEventListener('click', () => {
+                    setTimeout(() => {
+                        document.querySelector('#status').textContent = 'Ready';
+                    }, 500);
+                });
+            </script>
+        `);
+
+        await page.getByRole('button', { name: 'Start' }).click();
+
+        await page.getByTestId('status').waitForFunction(
+            (element: HTMLElement, value: string) => element.textContent === value,
+            'Ready',
+        );
+
+        await expect(page.locator('#status')).toHaveText('Ready');
+    } finally {
+        await browser.close();
+    }
+});
