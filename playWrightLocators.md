@@ -315,90 +315,92 @@ The `name` option matches an element's **accessible name**, not necessarily its 
 
 These are common cases, not a complete naming algorithm. For example, an explicit `aria-label` can differ from visible text. A control's current value is not normally its name, and a placeholder may be used as a fallback for some inputs when no other name is provided. Inspect the accessibility tree when unsure.
 
-| Role | When to use it | Name to consider |
-| --- | --- | --- |
-| `alert` | An important, time-sensitive message. | Label, if provided; message text is not normally its name. |
-| `alertdialog` | A dialog requiring a response to an important message. | Label, typically its title. |
-| `application` | A region with application-like keyboard interaction. | Label describing the application. |
-| `article` | A self-contained article or entry. | Label, if provided, often its heading. |
-| `banner` | The site-wide header landmark. | Label, if provided; often unnamed. |
-| `blockquote` | A quotation from another source, usually `<blockquote>`. | Label, if provided; quotation text is not normally its name. |
-| `button` | An actionable button, usually `<button>`. | Content, or its label; an input button can use its `value`. |
-| `caption` | A table or figure caption. | No name; use its text or the associated table's name. |
-| `cell` | A cell in a table, usually `<td>`. | Content, such as the cell's text. |
-| `checkbox` | A checked or unchecked option, usually `<input type="checkbox">`. | Content or the associated label. |
-| `code` | A fragment of computer code, usually `<code>`. | No name; locate its text instead. |
-| `columnheader` | A header for a table column, usually `<th scope="col">`. | Content, such as the heading text. |
-| `combobox` | An input or select with a choice popup. | Label, not the selected value. |
-| `complementary` | Supporting content, such as a sidebar or `<aside>`. | Label, if provided, to distinguish it from other landmarks. |
-| `contentinfo` | The site-wide footer landmark. | Label, if provided; often unnamed. |
-| `definition` | A definition, such as a `<dd>`. | Label, if provided; definition text is not normally its name. |
-| `deletion` | Deleted content, usually `<del>`. | No name; locate its text instead. |
-| `dialog` | A dialog window, often `<dialog>`. | Label, typically its visible title. |
-| `directory` | A directory-like list; this role is deprecated. | Label, if provided; prefer an appropriate list role. |
-| `document` | A document or document-like region. | Label, if provided. |
-| `emphasis` | Emphasized content, usually `<em>`. | No name; locate its text instead. |
-| `feed` | A scrollable collection of articles. | Label describing the feed. |
-| `figure` | A figure, usually `<figure>`. | Label or associated `<figcaption>`, if provided. |
-| `form` | A named form landmark. | Label describing the form; a form normally needs an accessible name to expose this role. |
-| `generic` | A generic container without specific semantics. | No name; prefer a meaningful role or locate within a named parent. |
-| `grid` | An interactive grid of cells. | Label describing the grid. |
-| `gridcell` | A cell in an interactive grid. | Content, such as the cell's text. |
-| `group` | A related group of controls or content. | Label, such as a `<fieldset>`'s `<legend>`, if provided. |
-| `heading` | A heading, usually `<h1>` through `<h6>`. | Content, such as the heading text. |
-| `img` | An image, usually `<img>`. | Label, commonly the image's `alt` text. |
-| `insertion` | Inserted content, usually `<ins>`. | No name; locate its text instead. |
-| `link` | A navigation link, usually `<a href="...">`. | Content, or a label such as an image's `alt` text. |
-| `list` | A list, usually `<ul>` or `<ol>`. | Label, if provided; list item text is not normally its name. |
-| `listbox` | A widget for choosing from options. | Label describing the choice, not the selected option. |
-| `listitem` | An item in a list, usually `<li>`. | Label, if provided; item text is not normally its name. |
-| `log` | A live region for sequential updates, such as a chat log. | Label, if provided, describing the log. |
-| `main` | The page's main content landmark, usually `<main>`. | Label, if provided; often unnamed. |
-| `marquee` | A live region with nonessential changing information. | Label, if provided. |
-| `math` | Mathematical content. | Label, if provided, describing the expression. |
-| `meter` | A measurement within a known range, usually `<meter>`. | Label describing the measurement, not its current value. |
-| `menu` | A menu of actions or functions. | Label, if provided, describing the menu. |
-| `menubar` | A persistent horizontal menu. | Label, if provided, describing the menubar. |
-| `menuitem` | An action or link inside a menu. | Content, such as the item text. |
-| `menuitemcheckbox` | A checkable menu item. | Content, such as the item text. |
-| `menuitemradio` | A menu item in a mutually exclusive group. | Content, such as the item text. |
-| `navigation` | A group of navigation links, usually `<nav>`. | Label, if provided, such as `Main navigation`. |
-| `none` | Removes an element's semantic role. | No name; prefer a meaningful role or locator. |
-| `note` | Content set apart as a note. | Label, if provided; note text is not normally its name. |
-| `option` | A selectable item in a listbox, usually `<option>`. | Content, such as the option text. |
-| `paragraph` | A paragraph, usually `<p>`. | No name; locate its text instead. |
-| `presentation` | Removes an element's semantic role, like `none`. | No name; prefer a meaningful role or locator. |
-| `progressbar` | Progress toward completing a task, usually `<progress>`. | Label describing the task, not the current value. |
-| `radio` | One option in a mutually exclusive group, usually `<input type="radio">`. | Content or the associated label. |
-| `radiogroup` | A group of related radio buttons. | Label describing the choice. |
-| `region` | An important named section of a page. | Label describing the section; a `<section>` normally needs a name to expose this role. |
-| `row` | A row in a table or grid, usually `<tr>`. | Content may contribute to its name; scope to the table and filter by cell text when clearer. |
-| `rowgroup` | A group of table rows, such as `<thead>`, `<tbody>`, or `<tfoot>`. | Label, if provided; usually unnamed. |
-| `rowheader` | A header for a table row, usually `<th scope="row">`. | Content, such as the heading text. |
-| `scrollbar` | A custom scrollbar controlling a content area. | Label, if provided, describing the controlled area. |
-| `search` | A search landmark, such as a `<search>` element. | Label, if provided, to distinguish multiple search landmarks. |
-| `searchbox` | A search input, usually `<input type="search">`. | Label describing the search; a placeholder can be a fallback. |
-| `separator` | A divider between sections or items, usually `<hr>`. | Label, if provided; often unnamed. |
-| `slider` | A range input, usually `<input type="range">`. | Label describing the setting, not its current value. |
-| `spinbutton` | A numeric input with increment and decrement controls. | Label describing the setting, not its current value. |
-| `status` | A live region for advisory status updates. | Label, if provided; status text is not normally its name. |
-| `strong` | Strongly important content, usually `<strong>`. | No name; locate its text instead. |
-| `subscript` | Subscript text, usually `<sub>`. | No name; locate its text instead. |
-| `superscript` | Superscript text, usually `<sup>`. | No name; locate its text instead. |
-| `switch` | An on/off control. | Content or its associated label, not its on/off state. |
-| `tab` | A tab that selects a panel. | Content, such as the tab text. |
-| `table` | A non-interactive data table, usually `<table>`. | Label or associated `<caption>`, if provided. |
-| `tablist` | A group of tabs. | Label, if provided, describing the group. |
-| `tabpanel` | The panel associated with a tab. | Label, commonly provided by the associated tab through `aria-labelledby`. |
-| `term` | A term being defined, usually `<dt>`. | No name; locate its text instead. |
-| `textbox` | A text input or textarea. | Label describing the field; a placeholder can be a fallback. |
-| `time` | A date or time, usually `<time>`. | No name; locate its text instead. |
-| `timer` | An updating elapsed or remaining time display. | Label, if provided, describing the timer. |
-| `toolbar` | A group of frequently used controls. | Label describing the toolbar. |
-| `tooltip` | Contextual help shown for another element. | Content may provide its name; the tooltip text commonly describes its associated control. |
-| `tree` | A hierarchical tree widget. | Label describing the tree. |
-| `treegrid` | An interactive grid with hierarchical rows. | Label describing the tree grid. |
-| `treeitem` | An item in a tree. | Content, such as the item text. |
+Each DOM example is independent. The locators return a `Locator`; use an action or assertion to execute it. Add context or filters if a page contains multiple matches. Custom widget snippets illustrate roles and names only; real widgets also need appropriate keyboard behavior, states, and relationships.
+
+| Role | When to use it | Name to consider | Example DOM | Playwright locator |
+| --- | --- | --- | --- | --- |
+| `alert` | Important, time-sensitive message. | Label, if provided; message text is not normally its name. | `<div role="alert" aria-label="Error">Failed</div>` | `page.getByRole('alert', { name: 'Error' })` |
+| `alertdialog` | Dialog requiring a response to an important message. | Label, typically its title. | `<div role="alertdialog" aria-label="Confirm">Delete?</div>` | `page.getByRole('alertdialog', { name: 'Confirm' })` |
+| `application` | Region with application-like keyboard interaction. | Label describing the application. | `<div role="application" aria-label="Editor"></div>` | `page.getByRole('application', { name: 'Editor' })` |
+| `article` | Self-contained article or entry. | Label, if provided. | `<article aria-label="News">Story</article>` | `page.getByRole('article', { name: 'News' })` |
+| `banner` | Site-wide header landmark. | Label, if provided; often unnamed. | `<header>Site header</header>` | `page.getByRole('banner')` |
+| `blockquote` | Quotation from another source. | Label, if provided; quotation text is not normally its name. | `<blockquote>A quotation</blockquote>` | `page.getByRole('blockquote')` |
+| `button` | Actionable button. | Content or label; an input button can use its `value`. | `<button>Save</button>` | `page.getByRole('button', { name: 'Save' })` |
+| `caption` | Table or figure caption. | No name; use its text or the associated table's name. | `<table><caption>Prices</caption></table>` | `page.getByRole('caption')` |
+| `cell` | Cell in a table. | Content, such as the cell's text. | `<table><tr><td>Apple</td></tr></table>` | `page.getByRole('cell', { name: 'Apple' })` |
+| `checkbox` | Checked or unchecked option. | Content or associated label. | `<label><input type="checkbox">Subscribe</label>` | `page.getByRole('checkbox', { name: 'Subscribe' })` |
+| `code` | Fragment of computer code. | No name; locate its text instead. | `<code>hello()</code>` | `page.getByRole('code').filter({ hasText: 'hello()' })` |
+| `columnheader` | Header for a table column. | Content, such as the heading text. | `<table><tr><th scope="col">Price</th></tr></table>` | `page.getByRole('columnheader', { name: 'Price' })` |
+| `combobox` | Input or select with a choice popup. | Label, not the selected value. | `<label>City <select><option>Paris</option></select></label>` | `page.getByRole('combobox', { name: 'City' })` |
+| `complementary` | Supporting content, such as a sidebar. | Label, if provided. | `<aside aria-label="Related">Links</aside>` | `page.getByRole('complementary', { name: 'Related' })` |
+| `contentinfo` | Site-wide footer landmark. | Label, if provided; often unnamed. | `<footer>Site footer</footer>` | `page.getByRole('contentinfo')` |
+| `definition` | A definition. | Label, if provided; definition text is not normally its name. | `<dl><dt>API</dt><dd>Interface</dd></dl>` | `page.getByRole('definition').filter({ hasText: 'Interface' })` |
+| `deletion` | Deleted content. | No name; locate its text instead. | `<del>Old price</del>` | `page.getByRole('deletion').filter({ hasText: 'Old price' })` |
+| `dialog` | Dialog window. | Label, typically its visible title. | `<dialog open aria-label="Settings">Settings</dialog>` | `page.getByRole('dialog', { name: 'Settings' })` |
+| `directory` | Directory-like list; deprecated. | Label, if provided; prefer a list. | `<div role="directory" aria-label="Files"></div>` | `page.getByRole('directory', { name: 'Files' })` |
+| `document` | Document-like region. | Label, if provided. | `<div role="document" aria-label="Report">Report</div>` | `page.getByRole('document', { name: 'Report' })` |
+| `emphasis` | Emphasized content. | No name; locate its text instead. | `<em>Important</em>` | `page.getByRole('emphasis').filter({ hasText: 'Important' })` |
+| `feed` | Scrollable collection of articles. | Label describing the feed. | `<div role="feed" aria-label="Updates"></div>` | `page.getByRole('feed', { name: 'Updates' })` |
+| `figure` | Figure with optional caption. | Label or associated `<figcaption>`, if provided. | `<figure><figcaption>Sales</figcaption></figure>` | `page.getByRole('figure', { name: 'Sales' })` |
+| `form` | Named form landmark. | Label describing the form. | `<form aria-label="Sign in"></form>` | `page.getByRole('form', { name: 'Sign in' })` |
+| `generic` | Generic container without specific semantics. | No name; prefer a meaningful role or named parent. | `<div>Content</div>` | `page.locator('body').getByRole('generic').filter({ hasText: 'Content' })` |
+| `grid` | Interactive grid of cells. | Label describing the grid. | `<div role="grid" aria-label="Schedule"></div>` | `page.getByRole('grid', { name: 'Schedule' })` |
+| `gridcell` | Cell in an interactive grid. | Content, such as the cell's text. | `<div role="grid"><div role="row"><div role="gridcell">9 AM</div></div></div>` | `page.getByRole('gridcell', { name: '9 AM' })` |
+| `group` | Related group of controls or content. | Label, such as a `<fieldset>`'s `<legend>`. | `<fieldset><legend>Shipping</legend></fieldset>` | `page.getByRole('group', { name: 'Shipping' })` |
+| `heading` | Heading, usually `<h1>` through `<h6>`. | Content, such as the heading text. | `<h2>Account</h2>` | `page.getByRole('heading', { name: 'Account', level: 2 })` |
+| `img` | Image. | Label, commonly the image's `alt` text. | `<img src="logo.png" alt="Company logo">` | `page.getByRole('img', { name: 'Company logo' })` |
+| `insertion` | Inserted content. | No name; locate its text instead. | `<ins>New text</ins>` | `page.getByRole('insertion').filter({ hasText: 'New text' })` |
+| `link` | Navigation link. | Content or label, such as an image's `alt` text. | `<a href="/help">Help</a>` | `page.getByRole('link', { name: 'Help' })` |
+| `list` | List, usually `<ul>` or `<ol>`. | Label, if provided; item text is not normally its name. | `<ul aria-label="Fruits"><li>Apple</li></ul>` | `page.getByRole('list', { name: 'Fruits' })` |
+| `listbox` | Widget for choosing from options. | Label describing the choice, not the selected option. | `<select multiple aria-label="Fruits"><option>Apple</option></select>` | `page.getByRole('listbox', { name: 'Fruits' })` |
+| `listitem` | Item in a list. | Label, if provided; item text is not normally its name. | `<ul><li>Apple</li></ul>` | `page.getByRole('listitem').filter({ hasText: 'Apple' })` |
+| `log` | Live region for sequential updates. | Label, if provided. | `<div role="log" aria-label="Chat">Hello</div>` | `page.getByRole('log', { name: 'Chat' })` |
+| `main` | Page's main content landmark. | Label, if provided; often unnamed. | `<main>Page content</main>` | `page.getByRole('main')` |
+| `marquee` | Live region with nonessential changing information. | Label, if provided. | `<div role="marquee" aria-label="Ticker">News</div>` | `page.getByRole('marquee', { name: 'Ticker' })` |
+| `math` | Mathematical content. | Label describing the expression, if provided. | `<div role="math" aria-label="One plus one">1 + 1</div>` | `page.getByRole('math', { name: 'One plus one' })` |
+| `meter` | Measurement within a known range. | Label describing the measurement, not its value. | `<label>Battery <meter value="0.5">50%</meter></label>` | `page.getByRole('meter', { name: 'Battery' })` |
+| `menu` | Menu of actions or functions. | Label, if provided. | `<div role="menu" aria-label="Actions"></div>` | `page.getByRole('menu', { name: 'Actions' })` |
+| `menubar` | Persistent horizontal menu. | Label, if provided. | `<div role="menubar" aria-label="Editor"></div>` | `page.getByRole('menubar', { name: 'Editor' })` |
+| `menuitem` | Action or link inside a menu. | Content, such as the item text. | `<div role="menu"><div role="menuitem">Save</div></div>` | `page.getByRole('menuitem', { name: 'Save' })` |
+| `menuitemcheckbox` | Checkable menu item. | Content, such as the item text. | `<div role="menu"><div role="menuitemcheckbox" aria-checked="false">Wrap</div></div>` | `page.getByRole('menuitemcheckbox', { name: 'Wrap' })` |
+| `menuitemradio` | Menu item in a mutually exclusive group. | Content, such as the item text. | `<div role="menu"><div role="menuitemradio" aria-checked="true">Small</div></div>` | `page.getByRole('menuitemradio', { name: 'Small' })` |
+| `navigation` | Group of navigation links. | Label, if provided. | `<nav aria-label="Main navigation"></nav>` | `page.getByRole('navigation', { name: 'Main navigation' })` |
+| `none` | Removes an element's semantic role. | No name; prefer a meaningful role or locator. | `<ul role="none"><li>Apple</li></ul>` | `page.getByRole('none')` |
+| `note` | Content set apart as a note. | Label, if provided; note text is not normally its name. | `<div role="note" aria-label="Tip">Save often</div>` | `page.getByRole('note', { name: 'Tip' })` |
+| `option` | Selectable item in a listbox. | Content, such as the option text. | `<select><option>Apple</option></select>` | `page.getByRole('option', { name: 'Apple' })` |
+| `paragraph` | Paragraph of text. | No name; locate its text instead. | `<p>Welcome</p>` | `page.getByRole('paragraph').filter({ hasText: 'Welcome' })` |
+| `presentation` | Removes an element's semantic role, like `none`. | No name; prefer a meaningful role or locator. | `<ul role="presentation"><li>Apple</li></ul>` | `page.getByRole('presentation')` |
+| `progressbar` | Progress toward completing a task. | Label describing the task, not the value. | `<label>Upload <progress value="50" max="100"></progress></label>` | `page.getByRole('progressbar', { name: 'Upload' })` |
+| `radio` | One option in a mutually exclusive group. | Content or associated label. | `<label><input type="radio" name="size">Small</label>` | `page.getByRole('radio', { name: 'Small' })` |
+| `radiogroup` | Group of related radio buttons. | Label describing the choice. | `<div role="radiogroup" aria-label="Size"></div>` | `page.getByRole('radiogroup', { name: 'Size' })` |
+| `region` | Important named section. | Label describing the section. | `<section aria-label="Overview">Summary</section>` | `page.getByRole('region', { name: 'Overview' })` |
+| `row` | Row in a table or grid. | Content may contribute; filtering by cell text can be clearer. | `<table><tr><td>Apple</td></tr></table>` | `page.getByRole('row').filter({ hasText: 'Apple' })` |
+| `rowgroup` | Group of table rows. | Label, if provided; usually unnamed. | `<table><tbody><tr><td>Apple</td></tr></tbody></table>` | `page.getByRole('rowgroup')` |
+| `rowheader` | Header for a table row. | Content, such as the heading text. | `<table><tr><th scope="row">Apple</th></tr></table>` | `page.getByRole('rowheader', { name: 'Apple' })` |
+| `scrollbar` | Custom scrollbar controlling a content area. | Label, if provided. | `<div id="content">Content</div><div role="scrollbar" aria-label="Content scroll" aria-controls="content" aria-valuenow="0" aria-orientation="vertical"></div>` | `page.getByRole('scrollbar', { name: 'Content scroll' })` |
+| `search` | Search landmark. | Label, if provided. | `<search aria-label="Site search"></search>` | `page.getByRole('search', { name: 'Site search' })` |
+| `searchbox` | Search input. | Label describing the search; a placeholder can be a fallback. | `<label>Search <input type="search"></label>` | `page.getByRole('searchbox', { name: 'Search' })` |
+| `separator` | Divider between sections or items. | Label, if provided; often unnamed. | `<hr>` | `page.getByRole('separator')` |
+| `slider` | Range input. | Label describing the setting, not its value. | `<label>Volume <input type="range"></label>` | `page.getByRole('slider', { name: 'Volume' })` |
+| `spinbutton` | Numeric input with increment and decrement controls. | Label describing the setting, not its value. | `<label>Quantity <input type="number"></label>` | `page.getByRole('spinbutton', { name: 'Quantity' })` |
+| `status` | Live region for advisory updates. | Label, if provided; status text is not normally its name. | `<div role="status" aria-label="Upload status">Done</div>` | `page.getByRole('status', { name: 'Upload status' })` |
+| `strong` | Strongly important content. | No name; locate its text instead. | `<strong>Warning</strong>` | `page.getByRole('strong').filter({ hasText: 'Warning' })` |
+| `subscript` | Subscript text. | No name; locate its text instead. | `<sub>2</sub>` | `page.getByRole('subscript').filter({ hasText: '2' })` |
+| `superscript` | Superscript text. | No name; locate its text instead. | `<sup>2</sup>` | `page.getByRole('superscript').filter({ hasText: '2' })` |
+| `switch` | On/off control. | Content or associated label, not its state. | `<button role="switch" aria-checked="false">Dark mode</button>` | `page.getByRole('switch', { name: 'Dark mode' })` |
+| `tab` | Tab that selects a panel. | Content, such as the tab text. | `<div role="tablist"><button role="tab">Profile</button></div>` | `page.getByRole('tab', { name: 'Profile' })` |
+| `table` | Non-interactive data table. | Label or associated `<caption>`, if provided. | `<table><caption>Prices</caption></table>` | `page.getByRole('table', { name: 'Prices' })` |
+| `tablist` | Group of tabs. | Label, if provided. | `<div role="tablist" aria-label="Account"></div>` | `page.getByRole('tablist', { name: 'Account' })` |
+| `tabpanel` | Panel associated with a tab. | Label, commonly the associated tab via `aria-labelledby`. | `<div role="tablist"><button id="profile-tab" role="tab">Profile</button></div><div role="tabpanel" aria-labelledby="profile-tab">Details</div>` | `page.getByRole('tabpanel', { name: 'Profile' })` |
+| `term` | A term being defined. | No name; locate its text instead. | `<dl><dt>API</dt><dd>Interface</dd></dl>` | `page.getByRole('term').filter({ hasText: 'API' })` |
+| `textbox` | Text input or textarea. | Label describing the field; a placeholder can be a fallback. | `<label>Email <input type="email"></label>` | `page.getByRole('textbox', { name: 'Email' })` |
+| `time` | A date or time. | No name; locate its text instead. | `<time datetime="2026-12-28">December 28</time>` | `page.getByRole('time').filter({ hasText: 'December 28' })` |
+| `timer` | Updating elapsed or remaining time display. | Label, if provided. | `<div role="timer" aria-label="Remaining">30 seconds</div>` | `page.getByRole('timer', { name: 'Remaining' })` |
+| `toolbar` | Group of frequently used controls. | Label describing the toolbar. | `<div role="toolbar" aria-label="Formatting"></div>` | `page.getByRole('toolbar', { name: 'Formatting' })` |
+| `tooltip` | Contextual help shown for another element. | Content may provide its name; tooltip text commonly describes its control. | `<div role="tooltip">Save changes</div>` | `page.getByRole('tooltip', { name: 'Save changes' })` |
+| `tree` | Hierarchical tree widget. | Label describing the tree. | `<div role="tree" aria-label="Files"></div>` | `page.getByRole('tree', { name: 'Files' })` |
+| `treegrid` | Interactive grid with hierarchical rows. | Label describing the tree grid. | `<div role="treegrid" aria-label="Folders"></div>` | `page.getByRole('treegrid', { name: 'Folders' })` |
+| `treeitem` | Item in a tree. | Content, such as the item text. | `<div role="tree"><div role="treeitem">Documents</div></div>` | `page.getByRole('treeitem', { name: 'Documents' })` |
 
 For example:
 
