@@ -309,6 +309,22 @@ Many html elements have an implicitly defined role that is recognized by the rol
 
 The `name` option matches an element's **accessible name**, not necessarily its visible text or `name` attribute. The name depends on the role and HTML element:
 
+#### Quick cheat sheet
+
+| Element | Usually use as `name` |
+| --- | --- |
+| Button, link, heading, tab | Visible text |
+| Input, checkbox, radio, dropdown | Associated label |
+| Image | `alt` text |
+| Dialog, region, navigation | Accessible label or title |
+| Table | Caption or accessible label |
+| Paragraph, generic container | Usually no name; use `getByText()` or scope the locator |
+
+> [!NOTE]
+> `aria-label` or `aria-labelledby` can override visible text. The accessible name is not necessarily the HTML `name` attribute.
+
+#### Name sources
+
 - **Content**: the element's text can provide its name. An explicit accessible label can override it.
 - **Label**: use the accessible label, such as an associated `<label>`, `aria-labelledby`, or `aria-label`. Where applicable, HTML features such as `alt`, `<legend>`, or `<caption>` can provide a name.
 - **No name**: the role is not normally named. Locate it by role and context or use `getByText()` for its text instead.
@@ -418,3 +434,4 @@ page.getByRole('img', { name: 'Company logo' });
 ```
 
 See the [ARIA role definitions](https://www.w3.org/TR/wai-aria-1.2/#role_definitions), [ARIA in HTML](https://www.w3.org/TR/html-aria/), and [accessible name computation](https://www.w3.org/TR/accname/) for details and exceptions.
+
