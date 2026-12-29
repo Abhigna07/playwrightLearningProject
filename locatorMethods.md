@@ -1681,7 +1681,7 @@ await locator.scrollIntoViewIfNeeded(options);
 
 **selectOption**
 
-Selects option or options in <select>.
+Selects one or more options in a `<select>` element.
 
 **Usage**
 
@@ -1740,10 +1740,10 @@ await element.selectOption(['red', 'green', 'blue']);
 - Returns the array of option values successfully selected.
 - Triggers `change` and `input` events after all specified options are selected.
 
-To use selectOption({ label: '...' }) in Playwright, the DOM should contain a <select> element with <option> elements.
-The label refers to the visible text of an <option> element, not the HTML <label> tag.
+To use `selectOption({ label: '...' })` in Playwright, the DOM should contain a `<select>` element with `<option>` elements.
+The `label` property refers to the visible text of an `<option>` element, not an HTML `<label>` element.
 
-In Playwright, selectOption({ value: '...' }) selects an option by matching the value attribute of the HTML <option> element.
+In Playwright, `selectOption({ value: '...' })` selects an option by matching the `value` attribute of the HTML `<option>` element.
 
 **selectText**
 
