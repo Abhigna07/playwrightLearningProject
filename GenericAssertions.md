@@ -858,3 +858,21 @@ expect(value).resolves
 ```
 **Type**
 - GenericAssertions
+
+## Interview quick reference: equality
+
+| Comparison or matcher | How it compares | Example |
+| --- | --- | --- |
+| `===` | Objects and arrays by reference; primitives by value. | `{ a: 1 } === { a: 1 }` is `false`. |
+| `toBe()` | Uses `Object.is`; objects and arrays must be the same instance. | `expect(a).toBe(a)` passes. |
+| `toEqual()` | Deep equality: compares nested contents, with non-strict handling of undefined properties and sparse arrays. | `expect({ a: 1 }).toEqual({ a: 1 })` passes. |
+| `toStrictEqual()` | Deep equality that also checks object types, undefined properties, and sparse array slots. | `expect({ a: undefined }).not.toStrictEqual({})` passes. |
+| `toContain()` | For array items, compares objects by reference; for strings, checks for a substring. | `expect([a]).toContain(a)` passes. |
+| `toContainEqual()` | Checks whether an array or iterable contains a deeply equal item. | `expect([{ a: 1 }]).toContainEqual({ a: 1 })` passes. |
+| `toMatchObject()` | Deeply matches the specified properties; extra object properties are allowed. Arrays must have matching lengths. | `expect({ a: 1, b: 2 }).toMatchObject({ a: 1 })` passes. |
+| `toHaveProperty()` | Checks a property path and, if an expected value is provided, compares it using deep equality. | `expect({ a: { b: 1 } }).toHaveProperty('a', { b: 1 })` passes. |
+| `objectContaining()` / `arrayContaining()` | Match a subset of properties or array elements inside an assertion such as `toEqual()`. | `expect({ a: 1, b: 2 }).toEqual(expect.objectContaining({ a: 1 }))` passes. |
+
+> [!NOTE]
+> `toBe()` uses `Object.is`, not `===`: `Object.is(NaN, NaN)` is `true`, and `Object.is(0, -0)` is `false`.
+
