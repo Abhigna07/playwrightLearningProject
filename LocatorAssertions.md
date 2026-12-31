@@ -1161,9 +1161,11 @@ await expect(locator).not.toContainText('error');
 | Purpose | Example DOM | `toContain...` example | `toHave...` example |
 | --- | --- | --- | --- |
 | Text | `<button data-testid="save">Save changes</button>` | `await expect(page.getByTestId('save')).toContainText('Save')` checks for a substring. | `await expect(page.getByTestId('save')).toHaveText('Save changes')` checks the full text. |
+| Text arrays | `<ul><li>Draft saved</li><li>Changes published</li><li>Undo available</li></ul>` | `await expect(page.locator('ul > li')).toContainText(['saved', 'Undo'])` checks for a matching subset in order. | `await expect(page.locator('ul > li')).toHaveText(['Draft saved', 'Changes published', 'Undo available'])` checks all items in order and requires the counts to match. |
 | CSS classes | `<button data-testid="save" class="button primary">Save</button>` | `await expect(page.getByTestId('save')).toContainClass('primary')` passes even though another class is present. | `await expect(page.getByTestId('save')).toHaveClass('button primary')` checks the full class value. |
-| Attribute | `<a data-testid="help" href="/help">Help</a>` | No common `toContainAttribute()` assertion. | `await expect(page.getByTestId('help')).toHaveAttribute('href', '/help')` checks the attribute value. |
-| Input value | `<input data-testid="email" value="user@example.com">` | No common `toContainValue()` assertion. | `await expect(page.getByTestId('email')).toHaveValue('user@example.com')` checks the input value. |
+| CSS class arrays | `<div class="cards"><div class="card featured">A</div><div class="card">B</div></div>` | `await expect(page.locator('.cards > .card')).toContainClass(['featured', 'card'])` checks one expected class group per element; extra classes are allowed. | `await expect(page.locator('.cards > .card')).toHaveClass(['card featured', 'card'])` checks each element's full class value in order. |
+| Attribute | `<a data-testid="help" href="/help">Help</a>` | — | `await expect(page.getByTestId('help')).toHaveAttribute('href', '/help')` checks the attribute value. |
+| Input value | `<input data-testid="email" value="user@example.com">` | — | `await expect(page.getByTestId('email')).toHaveValue('user@example.com')` checks the input value. |
 
 In short, `toContain...` usually checks for a partial match, while `toHave...` usually checks for a specific expected state. Check each assertion's details, especially for array matching.
 
