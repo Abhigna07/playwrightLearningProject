@@ -1155,3 +1155,16 @@ await expect(locator).not.toContainText('error');
 **Type**
 
 - LocatorAssertions
+
+## Quick comparison: `toContain` vs. `toHave`
+
+| Purpose | Example DOM | `toContain...` example | `toHave...` example |
+| --- | --- | --- | --- |
+| Text | `<button data-testid="save">Save changes</button>` | `await expect(page.getByTestId('save')).toContainText('Save')` checks for a substring. | `await expect(page.getByTestId('save')).toHaveText('Save changes')` checks the full text. |
+| CSS classes | `<button data-testid="save" class="button primary">Save</button>` | `await expect(page.getByTestId('save')).toContainClass('primary')` passes even though another class is present. | `await expect(page.getByTestId('save')).toHaveClass('button primary')` checks the full class value. |
+| Attribute | `<a data-testid="help" href="/help">Help</a>` | No common `toContainAttribute()` assertion. | `await expect(page.getByTestId('help')).toHaveAttribute('href', '/help')` checks the attribute value. |
+| Input value | `<input data-testid="email" value="user@example.com">` | No common `toContainValue()` assertion. | `await expect(page.getByTestId('email')).toHaveValue('user@example.com')` checks the input value. |
+
+In short, `toContain...` usually checks for a partial match, while `toHave...` usually checks for a specific expected state. Check each assertion's details, especially for array matching.
+
+
